@@ -122,7 +122,10 @@ public class MapaConductorActivity extends AppCompatActivity {
 
     private void startLocationService() {
         Intent intent = new Intent(this, UbicacionService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) { // API 34 (Android 14)
+            intent.putExtra("foregroundServiceType", android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            startForegroundService(intent);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             startForegroundService(intent);
         } else {
             startService(intent);

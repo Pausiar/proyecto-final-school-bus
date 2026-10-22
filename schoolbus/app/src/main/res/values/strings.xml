@@ -17,6 +17,8 @@
     <string name="route_time_range">%1$s - %2$s</string>
     <string name="route_status_active">Activa</string>
     <string name="route_status_inactive">Inactiva</string>
+    <string name="location_service_channel_name">Servicio de ubicación</string>
+    <string name="location_service_channel_desc">Notificaciones del servicio de seguimiento GPS en segundo plano</string>
     <plurals name="route_stops_count">
         <item quantity="one">%1$d parada</item>
         <item quantity="other">%1$d paradas</item>

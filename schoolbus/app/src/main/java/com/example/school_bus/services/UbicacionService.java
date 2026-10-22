@@ -6,16 +6,21 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
 import android.location.Location;
-import android.location.LocationListener;
-import android.location.LocationManager;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.IBinder;
+import android.os.Looper;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
 import com.example.school_bus.R;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -27,33 +32,34 @@ public class UbicacionService extends Service {
     private static final String CHANNEL_ID = "ubicacion_service_channel";
     private static final int NOTIFICATION_ID = 1001;
 
-    private LocationManager locationManager;
+    private FusedLocationProviderClient fusedLocationClient;
+    private LocationCallback locationCallback;
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
-    private final LocationListener locationListener = new LocationListener() {
-        @Override
-        public void onLocationChanged(Location location) {
-            publicarUbicacion(location);
-        }
 
-        @Override
-        public void onProviderEnabled(String provider) {
-        }
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        createNotificationChannel();
 
-        @Override
-        public void onProviderDisabled(String provider) {
-        }
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
-        @Override
-        public void onStatusChanged(String provider, int status, Bundle extras) {
-        }
-    };
+        locationCallback = new LocationCallback() {
+            @Override
+            public void onLocationResult(@NonNull LocationResult locationResult) {
+                if (locationResult == null) return;
+                for (Location location : locationResult.getLocations()) {
+                    publicarUbicacion(location);
+                }
+            }
+        };
+    }
 
     private void publicarUbicacion(Location location) {
-        if (location == null) {
-            return;
-        }
+        if (location == null) return;
+
         FirebaseAuth auth = FirebaseAuth.getInstance();
         if (auth.getCurrentUser() == null) {
+            stopSelf();
             return;
         }
         String uid = auth.getCurrentUser().getUid();
@@ -63,48 +69,58 @@ public class UbicacionService extends Service {
         data.put("lng", location.getLongitude());
         data.put("actualizado", System.currentTimeMillis());
 
-        db.collection("buses").document(uid).set(data, com.google.firebase.firestore.SetOptions.merge());
-    }
-
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        createNotificationChannel();
-        locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        db.collection("buses").document(uid).set(data, com.google.firebase.firestore.SetOptions.merge())
+                .addOnFailureListener(e -> android.util.Log.w("UbicacionService", "Error guardando ubicación", e));
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("ubicacion activa")
-                .setContentText("el servicio de ubicacion esta en ejecucion")
+                .setContentTitle(getString(R.string.bus_service_active))
+                .setContentText(getString(R.string.bus_route_tracking))
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setOngoing(true)
                 .build();
 
         startForeground(NOTIFICATION_ID, notification);
 
-        if (locationManager != null) {
-            try {
-                locationManager.requestLocationUpdates(
-                        LocationManager.GPS_PROVIDER,
-                        5000,
-                        5f,
-                        locationListener
-                );
-            } catch (SecurityException e) {
-                android.util.Log.w("UbicacionService", "Permiso de ubicación no concedido", e);
-                stopSelf();
-            }
+        if (tienePermisosUbicacion()) {
+            iniciarActualizacionesUbicacion();
+        } else {
+            android.util.Log.w("UbicacionService", "Permisos de ubicación no concedidos");
+            stopSelf();
         }
 
         return START_STICKY;
     }
 
+    private boolean tienePermisosUbicacion() {
+        return android.content.pm.PackageManager.PERMISSION_GRANTED ==
+                androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION);
+    }
+
+    private void iniciarActualizacionesUbicacion() {
+        LocationRequest locationRequest = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5000)
+                .setMinUpdateIntervalMillis(5000)
+                .setMaxUpdateDelayMillis(10000)
+                .build();
+
+        try {
+            fusedLocationClient.requestLocationUpdates(
+                    locationRequest,
+                    locationCallback,
+                    Looper.getMainLooper()
+            );
+        } catch (SecurityException e) {
+            android.util.Log.w("UbicacionService", "SecurityException al solicitar actualizaciones", e);
+            stopSelf();
+        }
+    }
+
     @Override
     public void onDestroy() {
-        if (locationManager != null) {
-            locationManager.removeUpdates(locationListener);
+        if (fusedLocationClient != null && locationCallback != null) {
+            fusedLocationClient.removeLocationUpdates(locationCallback);
         }
         super.onDestroy();
     }
@@ -119,9 +135,10 @@ public class UbicacionService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
-                    "servicio de ubicacion",
+                    getString(R.string.location_service_channel_name),
                     NotificationManager.IMPORTANCE_LOW
             );
+            channel.setDescription(getString(R.string.location_service_channel_desc));
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
                 manager.createNotificationChannel(channel);
