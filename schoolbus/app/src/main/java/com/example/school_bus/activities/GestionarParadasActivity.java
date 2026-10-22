@@ -1,10 +1,13 @@
 package com.example.school_bus.activities;
 
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.ProgressBar;
@@ -18,7 +21,11 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.example.school_bus.R;
 import com.example.school_bus.session.SessionManager;
+import com.example.school_bus.utils.PermisosUtils;
 import com.example.school_bus.utils.RoleUtils;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
@@ -50,7 +57,10 @@ public class GestionarParadasActivity extends AppCompatActivity {
     private static final String COL_STOPS = "stops";
     private static final String COL_ROUTES = "routes";
     private static final String NO_ROUTE = "";
+    private static final int REQUEST_LOCATION_FOR_STOP = 210;
 
+    private CheckBox checkUbicacion;
+    private boolean pendingStopWithLocation;
     private String driverUid;
 
     @Override
@@ -73,6 +83,7 @@ public class GestionarParadasActivity extends AppCompatActivity {
 
         inputStopName = findViewById(R.id.inputNombreParada);
         spinnerRuta = findViewById(R.id.spinnerRuta);
+        checkUbicacion = findViewById(R.id.checkUbicacionParada);
         progressStops = findViewById(R.id.progressStops);
         tvEmptyStops = findViewById(R.id.tvEmptyStops);
         Button btnAddStop = findViewById(R.id.btnAgregarParada);
@@ -123,6 +134,53 @@ public class GestionarParadasActivity extends AppCompatActivity {
             return;
         }
 
+        if (!checkUbicacion.isChecked()) {
+            saveStop(stopName, null, null);
+            return;
+        }
+
+        if (!PermisosUtils.tienePermisosUbicacion(this)) {
+            pendingStopWithLocation = true;
+            PermisosUtils.solicitarPermisosUbicacion(this, REQUEST_LOCATION_FOR_STOP);
+            return;
+        }
+
+        fetchLocationAndSave(stopName);
+    }
+
+    /**
+     * Obtiene la posición actual para asociarla a la parada. Sin coordenadas la parada
+     * sigue siendo útil, pero no se puede calcular la llegada del autobús.
+     */
+    private void fetchLocationAndSave(String stopName) {
+        progressStops.setVisibility(View.VISIBLE);
+        FusedLocationProviderClient client =
+                LocationServices.getFusedLocationProviderClient(this);
+
+        try {
+            client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+                    .addOnSuccessListener(location -> {
+                        progressStops.setVisibility(View.GONE);
+                        if (location == null) {
+                            Toast.makeText(this, R.string.stop_location_failed, Toast.LENGTH_LONG).show();
+                            saveStop(stopName, null, null);
+                        } else {
+                            saveStop(stopName, location.getLatitude(), location.getLongitude());
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        progressStops.setVisibility(View.GONE);
+                        Toast.makeText(this, R.string.stop_location_failed, Toast.LENGTH_LONG).show();
+                        saveStop(stopName, null, null);
+                    });
+        } catch (SecurityException e) {
+            progressStops.setVisibility(View.GONE);
+            Toast.makeText(this, R.string.stop_location_permission, Toast.LENGTH_LONG).show();
+            saveStop(stopName, null, null);
+        }
+    }
+
+    private void saveStop(String stopName, Double latitude, Double longitude) {
         int selected = spinnerRuta.getSelectedItemPosition();
         String routeId = selected >= 0 ? routeIds.get(selected) : NO_ROUTE;
 
@@ -131,6 +189,11 @@ public class GestionarParadasActivity extends AppCompatActivity {
         data.put("routeId", routeId);
         data.put("name", stopName);
         data.put("createdAt", System.currentTimeMillis());
+        if (latitude != null && longitude != null) {
+            data.put("latitude", latitude);
+            data.put("longitude", longitude);
+            data.put("radius", 50.0);
+        }
 
         progressStops.setVisibility(View.VISIBLE);
         db.collection(COL_STOPS).add(data)
@@ -177,6 +240,24 @@ public class GestionarParadasActivity extends AppCompatActivity {
                     progressStops.setVisibility(View.GONE);
                     Toast.makeText(this, R.string.stops_load_error, Toast.LENGTH_SHORT).show();
                 });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_LOCATION_FOR_STOP) return;
+
+        String stopName = inputStopName.getText().toString().trim();
+        if (pendingStopWithLocation && !TextUtils.isEmpty(stopName)) {
+            pendingStopWithLocation = false;
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                fetchLocationAndSave(stopName);
+                return;
+            }
+            Toast.makeText(this, R.string.stop_location_permission, Toast.LENGTH_LONG).show();
+            saveStop(stopName, null, null);
+        }
+        pendingStopWithLocation = false;
     }
 
     private String routeName(String routeId) {

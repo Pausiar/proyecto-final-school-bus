@@ -20,6 +20,8 @@ Proyecto final del ciclo **2DAM** (curso 2025/2026): Pau Silvestre Arnandis, Mar
 - Mapa vectorial **MapLibre Native + OpenFreeMap** sobre datos de OpenStreetMap, con atribución visible (sin claves ni registro; las teselas clásicas de OpenStreetMap bloquean las apps).
 - Servicio en primer plano con notificación permanente y frecuencia configurable (5–120 s; 15 s por defecto).
 - Vinculación mediante código de un solo uso, no enumerable, rotado al generar uno nuevo.
+- Paradas en el mapa de la familia, parada propia seleccionable, distancia y hora estimada de llegada, y aviso local cuando el autobús está a menos de 300 m.
+- Recuperación de contraseña por correo y aviso de «sin conexión» con la última posición conocida.
 - Avisos, notificaciones push, configuración de notificaciones y frecuencia.
 - **Legal**: consentimiento al registrarse, consentimiento específico de ubicación, textos legales dentro
   de la app, eliminación de cuenta con borrado de datos (RGPD art. 17).
@@ -63,8 +65,8 @@ cd schoolbus
 
 El build de release lee `keystore.properties`. Si no existe, la firma falla: es intencionado.
 
-Pruebas unitarias actuales (36): validaciones de formularios y rutas, fechas, distancia de paradas,
-preferencias, roles y `SessionManager` con Mockito.
+Pruebas unitarias actuales (42): validaciones de formularios y rutas, fechas, distancia de paradas,
+estimación de llegada, preferencias, roles y `SessionManager` con Mockito.
 
 ## Configurar Firebase
 
@@ -108,6 +110,11 @@ Están listadas en [`LEGAL.md`](LEGAL.md).
 
 - El rol de conductor se elige al registrarse; en producción debería aprobarlo el centro.
 - Los códigos no tienen límite de intentos del lado del servidor (se recomienda App Check + Cloud Functions).
+- Un cliente modificado podría escribir su propio `linkedDriverUid` sin canjear un código; las reglas
+  actuales no pueden validar el código en la misma escritura. La solución correcta es validar la
+  vinculación en una Cloud Function y prohibir esa escritura directa.
+- Las paradas solo aparecen en el mapa de la familia si se han desplegado las reglas nuevas
+  (`firebase deploy --only firestore:rules`) y si el conductor guardó la parada con su ubicación.
 - La posición depende de la cobertura y la batería; la app no es un sistema de emergencias.
 - El identificador `com.example.school_bus` debería cambiarse antes de publicar en Google Play, junto con un nuevo `google-services.json`.
 

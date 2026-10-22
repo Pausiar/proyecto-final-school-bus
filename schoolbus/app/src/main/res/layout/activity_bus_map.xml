@@ -68,6 +68,29 @@
                     android:textColor="#777777"
                     android:textSize="12sp" />
 
+                <TextView
+                    android:id="@+id/tvStopInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/stop_info_none"
+                    android:textColor="#7A3E10"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnDirections"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:paddingVertical="6dp"
+                    android:text="@string/stop_directions"
+                    android:textColor="#C4550A"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 

@@ -43,9 +43,12 @@ public final class BusRepository {
         public final String driverName;
         public final String routeId;
         public final String routeName;
+        /** True si el dato viene de la caché local de Firestore (sin conexión). */
+        public final boolean fromCache;
 
         BusState(boolean exists, boolean active, boolean hasLocation, double latitude, double longitude,
-                 long updatedAt, String driverName, String routeId, String routeName) {
+                 long updatedAt, String driverName, String routeId, String routeName,
+                 boolean fromCache) {
             this.exists = exists;
             this.active = active;
             this.hasLocation = hasLocation;
@@ -55,10 +58,11 @@ public final class BusRepository {
             this.driverName = driverName;
             this.routeId = routeId;
             this.routeName = routeName;
+            this.fromCache = fromCache;
         }
 
         static BusState empty() {
-            return new BusState(false, false, false, 0d, 0d, 0L, null, null, null);
+            return new BusState(false, false, false, 0d, 0d, 0L, null, null, null, false);
         }
 
         /** True si hay una posición reciente y el servicio está en marcha. */
@@ -148,7 +152,8 @@ public final class BusRepository {
                 updated == null ? 0L : updated,
                 snapshot.getString("conductor"),
                 snapshot.getString("rutaId"),
-                snapshot.getString("rutaNombre")
+                snapshot.getString("rutaNombre"),
+                snapshot.getMetadata().isFromCache()
         );
     }
 }

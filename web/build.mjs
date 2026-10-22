@@ -99,6 +99,9 @@ const release = {
   downloadUrl: `/descargar/${fileName}`,
   releaseNotesUrl: '/seguridad',
   changelog: [
+    'Aviso de llegada a tu parada, con distancia y hora estimada.',
+    'Recuperación de contraseña desde el inicio de sesión.',
+    'Paradas en el mapa familiar y estado sin conexión.',
     'Mapa vectorial nuevo con MapLibre y OpenFreeMap: soluciona las teselas bloqueadas de OpenStreetMap.',
     'Seguimiento unificado del autobús con estado y última actualización.',
     'Mapa para familias con atribución de OpenStreetMap.',

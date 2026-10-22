@@ -13,6 +13,11 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // Conductor con el que se ha vinculado la cuenta (familias y estudiantes).
+    function linkedDriverUid() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.linkedDriverUid;
+    }
+
     // Datos del usuario autenticado. Un conductor puede leer los perfiles de las
     // familias que se han vinculado con él (consulta filtrada por linkedDriverUid).
     match /users/{uid} {
@@ -47,8 +52,13 @@ service cloud.firestore {
       allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
     }
 
+    // Las paradas se leen también desde la cuenta vinculada para poder dibujarlas en el
+    // mapa de la familia y calcular la llegada; solo el conductor las escribe.
     match /stops/{stopId} {
-      allow get, list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow get, list: if signedIn() && (
+          resource.data.ownerUid == request.auth.uid
+          || resource.data.ownerUid == linkedDriverUid()
+      );
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
       allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
     }
