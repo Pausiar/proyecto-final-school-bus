@@ -1,7 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.gms.google-services")
 }
+
+// Credenciales de firma: se leen de keystore.properties (no versionado en git).
+// Ver SIGNING.md para generar el keystore y este archivo.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+val releaseKeystoreFile = rootProject.file(
+    keystoreProperties.getProperty("storeFile") ?: "keystore/release.keystore"
+)
+val hasReleaseKeystore = releaseKeystoreFile.exists()
 
 android {
     namespace = "com.example.school_bus"
@@ -13,18 +28,33 @@ android {
         applicationId = "com.example.school_bus"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // MapLibre incluye binarios nativos: se empaquetan comprimidos y sin ABI x86 de 32 bits
+        // para que la descarga desde la web no pese de más.
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
+        }
+
+        // URL publica del sitio oficial (se muestra desde "Acerca de" y las pantallas legales).
+        buildConfigField("String", "WEB_URL", "\"https://site-e5af1ebfda424da7898620238625d6cb.freebuff.page\"")
     }
 
     signingConfigs {
         create("release") {
-            storeFile = file(System.getenv("KEYSTORE_PATH") ?: "keystore/release.keystore")
-            storePassword = System.getenv("KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("KEY_ALIAS")
-            keyPassword = System.getenv("KEY_PASSWORD")
+            if (hasReleaseKeystore) {
+                storeFile = releaseKeystoreFile
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias") ?: "schoolbus"
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+                enableV4Signing = true
+            }
         }
     }
 
@@ -41,6 +71,7 @@ android {
         debug {
             isMinifyEnabled = false
             isDebuggable = true
+            versionNameSuffix = "-debug"
         }
     }
     compileOptions {
@@ -49,6 +80,13 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 }
 
@@ -62,13 +100,11 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
-    implementation(libs.firebase.database)
     implementation(libs.firebase.messaging)
-    implementation(libs.osmdroid.android)
+    implementation(libs.maplibre.android)
     implementation(libs.play.services.location)
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
-    testImplementation(libs.mockito.inline)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
 }

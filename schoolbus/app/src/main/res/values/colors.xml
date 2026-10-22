@@ -1,0 +1,8 @@
+<resources>
+    <color name="brand_orange">#E8721C</color>
+    <color name="brand_orange_dark">#C4550A</color>
+    <color name="brand_green">#2E7D32</color>
+    <color name="brand_amber">#B26A00</color>
+    <color name="brand_grey">#888888</color>
+    <color name="brand_surface">#F5F5F5</color>
+</resources>

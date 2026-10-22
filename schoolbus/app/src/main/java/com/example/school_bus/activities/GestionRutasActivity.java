@@ -1,6 +1,5 @@
 package com.example.school_bus.activities;
 
-import androidx.appcompat.app.AlertDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +7,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -16,28 +16,35 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.school_bus.R;
 import com.example.school_bus.adapters.RouteAdapter;
 import com.example.school_bus.models.Route;
+import com.example.school_bus.session.SessionManager;
+import com.example.school_bus.utils.RoleUtils;
 import com.example.school_bus.utils.ValidationUtils;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Gestión de rutas del conductor autenticado. Cada ruta guarda su propietario
+ * ({@code ownerUid}) para que ningún usuario vea ni modifique rutas ajenas.
+ */
 public class GestionRutasActivity extends AppCompatActivity implements RouteAdapter.OnRouteListener {
 
     private RecyclerView recyclerRoutes;
     private LinearLayout layoutEmpty;
     private RouteAdapter adapter;
     private List<Route> routes;
-    private DatabaseReference routesRef;
+    private String driverUid;
+    private FirebaseFirestore db;
 
     private static final String COL_ROUTES = "routes";
+    private static final String COL_STOPS = "stops";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,8 +57,16 @@ public class GestionRutasActivity extends AppCompatActivity implements RouteAdap
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
         toolbar.setNavigationOnClickListener(v -> finish());
+        setTitle(R.string.routes_title);
 
-        routesRef = FirebaseDatabase.getInstance().getReference(COL_ROUTES);
+        if (!RoleUtils.isDriver(this)) {
+            Toast.makeText(this, R.string.only_driver_section, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        driverUid = SessionManager.getUid(this);
+        db = FirebaseFirestore.getInstance();
 
         recyclerRoutes = findViewById(R.id.recyclerRoutes);
         layoutEmpty    = findViewById(R.id.layoutEmpty);
@@ -68,34 +83,45 @@ public class GestionRutasActivity extends AppCompatActivity implements RouteAdap
     }
 
     private void loadRoutes() {
-        routesRef.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot snapshot) {
-                routes.clear();
-                for (DataSnapshot doc : snapshot.getChildren()) {
-                    Route r = new Route();
-                    r.setId(doc.getKey());
-                    r.setName(doc.child("name").getValue(String.class));
-                    r.setDescription(doc.child("description").getValue(String.class));
-                    r.setStartTime(doc.child("startTime").getValue(String.class));
-                    r.setEndTime(doc.child("endTime").getValue(String.class));
-                    Long stops = doc.child("stopCount").getValue(Long.class);
-                    r.setStopCount(stops != null ? stops.intValue() : 0);
-                    Boolean active = doc.child("active").getValue(Boolean.class);
-                    r.setActive(active != null && active);
-                    routes.add(r);
-                }
-                adapter.updateList(routes);
-                showEmptyState();
-            }
+        if (driverUid.isEmpty()) {
+            Toast.makeText(this, R.string.session_expired, Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-            @Override
-            public void onCancelled(DatabaseError error) {
-                Toast.makeText(GestionRutasActivity.this,
-                        "Error al cargar rutas: " + error.getMessage(),
-                        Toast.LENGTH_SHORT).show();
-            }
+        db.collection(COL_ROUTES)
+                .whereEqualTo("ownerUid", driverUid)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    applyRoutes(snapshot);
+                    showEmptyState();
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, R.string.routes_load_error, Toast.LENGTH_SHORT).show());
+    }
+
+    private void applyRoutes(QuerySnapshot snapshot) {
+        routes.clear();
+        for (QueryDocumentSnapshot doc : snapshot) {
+            Route r = new Route();
+            r.setId(doc.getId());
+            r.setName(doc.getString("name"));
+            r.setDescription(doc.getString("description"));
+            r.setStartTime(doc.getString("startTime"));
+            r.setEndTime(doc.getString("endTime"));
+            Long stops = doc.getLong("stopCount");
+            r.setStopCount(stops != null ? stops.intValue() : 0);
+            Boolean active = doc.getBoolean("active");
+            r.setActive(active != null && active);
+            routes.add(r);
+        }
+
+        Collections.sort(routes, (a, b) -> {
+            String left = a.getName() == null ? "" : a.getName();
+            String right = b.getName() == null ? "" : b.getName();
+            return left.compareToIgnoreCase(right);
         });
+
+        adapter.updateList(routes);
     }
 
     private void showDialog(Route routeToEdit) {
@@ -117,7 +143,7 @@ public class GestionRutasActivity extends AppCompatActivity implements RouteAdap
         }
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(isEditing ? "Editar ruta" : "Nueva ruta")
+                .setTitle(isEditing ? R.string.route_edit_title : R.string.route_new_title)
                 .setView(dialogView)
                 .create();
 
@@ -128,8 +154,9 @@ public class GestionRutasActivity extends AppCompatActivity implements RouteAdap
             String startTime   = etStartTime.getText().toString().trim();
             String endTime     = etEndTime.getText().toString().trim();
 
-            if (name.isEmpty()) {
-                etName.setError("El nombre es obligatorio");
+            String validationError = ValidationUtils.validateRoute(name, description, startTime, endTime);
+            if (validationError != null) {
+                Toast.makeText(this, validationError, Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -147,23 +174,22 @@ public class GestionRutasActivity extends AppCompatActivity implements RouteAdap
     private void createRoute(String name, String description,
                              String startTime, String endTime) {
         Map<String, Object> data = new HashMap<>();
+        data.put("ownerUid", driverUid);
         data.put("name", name);
         data.put("description", description);
         data.put("startTime", startTime);
         data.put("endTime", endTime);
         data.put("stopCount", 0);
         data.put("active", false);
+        data.put("createdAt", System.currentTimeMillis());
 
-        String id = routesRef.push().getKey();
-        if (id == null) return;
-        routesRef.child(id).setValue(data)
+        db.collection(COL_ROUTES).add(data)
                 .addOnSuccessListener(ref -> {
-                    Toast.makeText(this, "Ruta creada correctamente", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.route_created, Toast.LENGTH_SHORT).show();
                     loadRoutes();
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show()
-                );
+                        Toast.makeText(this, R.string.route_save_error, Toast.LENGTH_SHORT).show());
     }
 
     private void updateRoute(String id, String name, String description,
@@ -174,31 +200,38 @@ public class GestionRutasActivity extends AppCompatActivity implements RouteAdap
         data.put("startTime", startTime);
         data.put("endTime", endTime);
 
-        routesRef.child(id).updateChildren(data)
+        db.collection(COL_ROUTES).document(id).update(data)
                 .addOnSuccessListener(unused -> {
-                    Toast.makeText(this, "Ruta actualizada", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.route_updated, Toast.LENGTH_SHORT).show();
                     loadRoutes();
                 })
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show()
-                );
+                        Toast.makeText(this, R.string.route_save_error, Toast.LENGTH_SHORT).show());
     }
 
     private void deleteRoute(Route route) {
         new AlertDialog.Builder(this)
-                .setTitle("Eliminar ruta")
-                .setMessage("¿Seguro que quieres eliminar \"" + route.getName() + "\"?")
-                .setPositiveButton("Eliminar", (dialog, which) ->
-                        routesRef.child(route.getId()).removeValue()
-                                .addOnSuccessListener(unused -> {
-                                    Toast.makeText(this, "Ruta eliminada", Toast.LENGTH_SHORT).show();
-                                    loadRoutes();
-                                })
-                                .addOnFailureListener(e ->
-                                        Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show()
-                                )
-                )
-                .setNegativeButton("Cancelar", null)
+                .setTitle(R.string.route_delete_title)
+                .setMessage(getString(R.string.route_delete_message, route.getName()))
+                .setPositiveButton(R.string.delete, (dialog, which) -> {
+                    // Primero las paradas de la ruta, después la ruta.
+                    db.collection(COL_STOPS).whereEqualTo("routeId", route.getId()).get()
+                            .addOnSuccessListener(stops -> {
+                                for (QueryDocumentSnapshot stop : stops) {
+                                    stop.getReference().delete();
+                                }
+                                db.collection(COL_ROUTES).document(route.getId()).delete()
+                                        .addOnSuccessListener(unused -> {
+                                            Toast.makeText(this, R.string.route_deleted, Toast.LENGTH_SHORT).show();
+                                            loadRoutes();
+                                        })
+                                        .addOnFailureListener(e -> Toast.makeText(this,
+                                                R.string.route_delete_error, Toast.LENGTH_SHORT).show());
+                            })
+                            .addOnFailureListener(e -> Toast.makeText(this,
+                                    R.string.route_delete_error, Toast.LENGTH_SHORT).show());
+                })
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
@@ -209,53 +242,6 @@ public class GestionRutasActivity extends AppCompatActivity implements RouteAdap
         } else {
             layoutEmpty.setVisibility(View.GONE);
             recyclerRoutes.setVisibility(View.VISIBLE);
-        }
-    }
-
-    private String validateRoute(String name, String description, String startTime, String endTime) {
-        if (ValidationUtils.isFieldEmpty(name)) {
-            return "El nombre de la ruta es obligatorio";
-        }
-        if (ValidationUtils.isFieldEmpty(description)) {
-            return "La descripción es obligatoria";
-        }
-        if (ValidationUtils.isFieldEmpty(startTime)) {
-            return "La hora de inicio es obligatoria";
-        }
-        if (ValidationUtils.isFieldEmpty(endTime)) {
-            return "La hora de fin es obligatoria";
-        }
-        if (!isValidTime(startTime)) {
-            return "La hora de inicio no es válida (formato HH:mm)";
-        }
-        if (!isValidTime(endTime)) {
-            return "La hora de fin no es válida (formato HH:mm)";
-        }
-        if (compareTime(startTime, endTime) >= 0) {
-            return "La hora de inicio debe ser anterior a la hora de fin";
-        }
-        return null;
-    }
-
-    private boolean isValidTime(String time) {
-        return time != null && time.matches("^([01]?[0-9]|2[0-3]):[0-5][0-9]$");
-    }
-
-    private int compareTime(String time1, String time2) {
-        try {
-            String[] parts1 = time1.split(":");
-            String[] parts2 = time2.split(":");
-            int hour1 = Integer.parseInt(parts1[0]);
-            int minute1 = Integer.parseInt(parts1[1]);
-            int hour2 = Integer.parseInt(parts2[0]);
-            int minute2 = Integer.parseInt(parts2[1]);
-
-            int totalMinutes1 = hour1 * 60 + minute1;
-            int totalMinutes2 = hour2 * 60 + minute2;
-
-            return Integer.compare(totalMinutes1, totalMinutes2);
-        } catch (Exception e) {
-            return 0;
         }
     }
 

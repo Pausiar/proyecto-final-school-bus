@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguridad y firma · School Bus</title>
+<meta name="description" content="Huellas SHA-256 de la APK y del certificado de firma de School Bus, cómo verificarlas y por qué Android muestra un aviso al instalar.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="School Bus, inicio">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="15" rx="3" fill="#E8721C"/><rect x="7" y="10" width="7" height="5" rx="1" fill="#FFF4E8"/><rect x="17" y="10" width="7" height="5" rx="1" fill="#FFF4E8"/><circle cx="10" cy="24" r="2.6" fill="#1F2328"/><circle cx="22" cy="24" r="2.6" fill="#1F2328"/><rect x="14" y="3" width="4" height="3" rx="1" fill="#F5C842"/></svg></span>
+      <span>School Bus</span>
+    </a>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="/#como-funciona">Cómo funciona</a>
+      <a href="/#descargar">Descargar</a>
+      <a class="nav-cta" href="/descargar/latest" data-download>Descargar APK</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="sr-only">Abrir menú</span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="#1F2328" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <nav id="menu-movil" class="mobile-nav" hidden aria-label="Navegación móvil">
+    <a href="/#como-funciona">Cómo funciona</a>
+    <a href="/#descargar">Descargar</a>
+  </nav>
+</header>
+
+<main id="contenido" class="legal-page">
+  <div class="container legal-layout">
+    <nav class="legal-nav" aria-label="Documentos legales">
+      <h2>Legal</h2>
+      <ul>
+        <li><a href="/aviso-legal">Aviso legal</a></li>
+        <li><a href="/privacidad">Privacidad</a></li>
+        <li><a href="/terminos">Términos de uso</a></li>
+        <li><a href="/cookies">Cookies</a></li>
+        <li><a href="/licencias">Licencias y créditos</a></li>
+        <li><a href="/seguridad" aria-current="page">Seguridad y firma</a></li>
+      </ul>
+    </nav>
+
+    <article class="legal-body">
+      <h1>Seguridad y firma</h1>
+      <p class="meta">Última actualización: octubre de 2026 · Versión publicada {{VERSION}}</p>
+
+      <h2>1. Por qué Android muestra un aviso al instalar</h2>
+      <p>Cuando instalas una app que no viene de Google Play, Android muestra un mensaje para permitir la instalación desde «orígenes desconocidos» y, en algunos dispositivos, un aviso de Play Protect. Es una medida de seguridad del sistema para cualquier APK externa, <strong>no un error de firma</strong>. La APK de School Bus está firmada con una clave de publicación propia y verificada con los esquemas v2 y v3 de Android.</p>
+      <p>Para eliminar por completo estos avisos solo existe la distribución a través de Google Play, que aplica su propia revisión. Mientras la app se distribuya fuera de la tienda, el aviso del sistema seguirá apareciendo y la verificación de huellas es la forma correcta de confirmar que el archivo es auténtico.</p>
+
+      <h2>2. Huellas de la versión publicada</h2>
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">Archivo</th>
+            <td><code>schoolbus-{{VERSION}}.apk</code></td>
+          </tr>
+          <tr>
+            <th scope="row">SHA-256 de la APK</th>
+            <td><code data-release-sha>{{SHA256}}</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Tamaño</th>
+            <td>{{SIZE}}</td>
+          </tr>
+          <tr>
+            <th scope="row">Certificado de firma (SHA-256)</th>
+            <td><code>{{CERT_SHA256}}</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Titular del certificado</th>
+            <td><code>CN=School Bus, OU=2DAM, O=School Bus Project, C=ES</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Esquemas de firma</th>
+            <td>APK Signature Scheme v2 y v3 (RSA 4096, SHA-384 con RSA)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>3. Comprobar la integridad del archivo</h2>
+      <p>Calcula el SHA-256 del archivo descargado y compara con el valor de la tabla. Deben coincidir carácter a carácter.</p>
+      <pre><code># Linux
+sha256sum schoolbus-{{VERSION}}.apk
+
+# macOS
+shasum -a 256 schoolbus-{{VERSION}}.apk
+
+# Windows PowerShell
+Get-FileHash .\schoolbus-{{VERSION}}.apk -Algorithm SHA256</code></pre>
+
+      <h2>4. Comprobar el certificado de firma (opcional)</h2>
+      <p>Con Android SDK Build Tools instalado puedes inspeccionar la firma de la APK:</p>
+      <pre><code>apksigner verify --print-certs schoolbus-{{VERSION}}.apk</code></pre>
+      <p>La huella del certificado debe coincidir con la publicada arriba. También puedes obtenerla desde el propio dispositivo con una app de análisis de APK.</p>
+
+      <h2>5. Qué protegemos</h2>
+      <ul>
+        <li>La firma garantiza que la actualización procede del mismo desarrollador: Android rechazará una APK modificada y firmada con otra clave.</li>
+        <li>El sitio se sirve por HTTPS y aplica cabeceras de seguridad (HSTS, CSP, tipo de contenido estricto).</li>
+        <li>La app usa HTTPS en todas sus comunicaciones y desactiva el tráfico en claro.</li>
+        <li>Las reglas de la base de datos limitan la lectura de la posición del autobús a las cuentas vinculadas.</li>
+      </ul>
+
+      <h2>6. Comunicar una vulnerabilidad</h2>
+      <p>Si encuentras un problema de seguridad, escríbenos por <a href="https://github.com/Pausiar/proyecto-final-school-bus/issues" rel="noopener">el canal de soporte</a> indicando los pasos para reproducirlo. No publiques datos personales de terceros. Responderemos lo antes posible y, si procede, publicaremos una versión corregida con una versión superior y nueva huella.</p>
+
+      <h2>7. Versiones anteriores</h2>
+      <p>Solo se sirve la última versión. Las versiones anteriores dejan de estar disponibles para evitar instalaciones sin las últimas correcciones; si necesitas una versión concreta por motivos de compatibilidad, indícalo en el canal de soporte.</p>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-bottom">
+    <p>© 2026 School Bus · Proyecto académico 2DAM</p>
+    <p><a href="/">Volver al inicio</a> · <a href="/privacidad">Privacidad</a></p>
+  </div>
+</footer>
+<script src="/assets/main.js" defer></script>
+</body>
+</html>

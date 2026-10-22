@@ -34,6 +34,7 @@ public class NotificationActivity extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
+        setTitle(R.string.notifications_title);
 
         recyclerView = findViewById(R.id.recyclerNotifications);
         tvEmptyNotifications = findViewById(R.id.tvEmptyNotifications);
@@ -55,28 +56,34 @@ public class NotificationActivity extends AppCompatActivity {
                 List<Notification> loadedNotifications = new ArrayList<>();
                 for (Map<String, Object> data : list) {
                     Notification n = new Notification(
-                            (String) data.get("title"),
-                            (String) data.get("message"),
-                            (String) data.get("date")
+                            safeText((String) data.get("title")),
+                            safeText((String) data.get("message")),
+                            safeText((String) data.get("date"))
                     );
                     n.setId((String) data.get("id"));
                     loadedNotifications.add(n);
                 }
+
                 adapter.replaceItems(loadedNotifications);
-                updateEmptyState();
+                updateEmptyState(loadedNotifications.size());
             }
 
             @Override
             public void onFailure(String error) {
+                updateEmptyState(0);
                 android.widget.Toast.makeText(NotificationActivity.this,
-                        "Error al cargar notificaciones", android.widget.Toast.LENGTH_SHORT).show();
+                        R.string.notifications_load_error, android.widget.Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    private void updateEmptyState() {
-        boolean isEmpty = notifications.isEmpty();
+    private void updateEmptyState(int count) {
+        boolean isEmpty = count == 0;
         tvEmptyNotifications.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         recyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+    }
+
+    private String safeText(String value) {
+        return value == null ? "" : value;
     }
 }

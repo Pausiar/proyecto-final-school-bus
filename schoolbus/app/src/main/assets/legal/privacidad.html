@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad · School Bus</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; padding:20px 18px 48px; font-family:-apple-system,Roboto,"Segoe UI",Arial,sans-serif; color:#333; background:#fff; line-height:1.6; font-size:15px; }
+  h1 { color:#E8721C; font-size:22px; margin:0 0 4px; }
+  h2 { color:#222; font-size:17px; margin:28px 0 8px; }
+  h3 { font-size:15px; margin:18px 0 6px; }
+  p, li { color:#444; }
+  ul { padding-left:20px; }
+  .meta { color:#888; font-size:13px; margin-bottom:24px; }
+  .box { background:#FDF0E8; border-left:4px solid #E8721C; padding:12px 14px; border-radius:8px; margin:16px 0; }
+  a { color:#C4550A; }
+  code { background:#F5F5F5; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<h1>Política de privacidad</h1>
+<p class="meta">Versión 2026-10 · Última actualización: octubre de 2026</p>
+
+<p>Esta política explica qué datos personales trata la aplicación <strong>School Bus</strong> (en adelante, «la app»), con qué finalidad y qué derechos tienes. La app forma parte de un proyecto académico de desarrollo de aplicaciones multiplataforma (2DAM) y se distribuye gratuitamente.</p>
+
+<div class="box">
+  <strong>Responsable del tratamiento:</strong> equipo de desarrollo de School Bus (Pau Silvestre Arnandis, Mario Alexandru Mincu y Khadija), en el marco del proyecto final del ciclo formativo 2DAM.<br>
+  <strong>Canal de contacto y ejercicio de derechos:</strong> <a href="https://github.com/Pausiar/proyecto-final-school-bus/issues">github.com/Pausiar/proyecto-final-school-bus/issues</a><br>
+  <strong>Sitio web:</strong> <a href="{{WEB_URL}}">{{WEB_URL}}</a>
+</div>
+
+<h2>1. Qué datos tratamos</h2>
+<ul>
+  <li><strong>Datos de cuenta:</strong> nombre, apellidos, correo electrónico, contraseña (almacenada de forma cifrada y gestionada por Firebase Authentication; la app nunca la ve en claro), teléfono opcional y rol (conductor, padre/tutor o estudiante).</li>
+  <li><strong>Datos de vinculación:</strong> identificador interno del conductor al que te vinculas mediante un código de invitación, y fecha de la vinculación.</li>
+  <li><strong>Datos de ubicación (solo conductores):</strong> latitud, longitud y hora de la última actualización mientras el conductor tiene el servicio de ruta activado de forma expresa.</li>
+  <li><strong>Datos de notificaciones:</strong> token del dispositivo emitido por Firebase Cloud Messaging, asociado a tu cuenta, para poder enviarte avisos.</li>
+  <li><strong>Datos de uso internos:</strong> rutas y paradas creadas por conductores (nombre, descripción, horario, nombre de parada). No se elaboran perfiles publicitarios ni se mide tu comportamiento con fines comerciales.</li>
+  <li><strong>Texto libre opcional:</strong> cualquier dato que decidas escribir en los campos de perfil (por ejemplo, teléfono). Evita introducir datos de menores en campos libres.</li>
+</ul>
+
+<h2>2. Para qué usamos los datos y con qué base jurídica</h2>
+<ul>
+  <li><strong>Crear y gestionar tu cuenta</strong> — ejecución de la relación contractual de uso del servicio (RGPD art. 6.1.b).</li>
+  <li><strong>Compartir la ubicación del autobús con las familias vinculadas</strong> — consentimiento explícito del conductor, que activa el servicio manualmente cada vez (RGPD art. 6.1.a y art. 9.2.a respecto al dato de localización).</li>
+  <li><strong>Enviar notificaciones</strong> — interés legítimo en avisar de incidencias y consentimiento del permiso de notificaciones del sistema (RGPD art. 6.1.f).</li>
+  <li><strong>Seguridad, prevención de abuso y soporte</strong> — interés legítimo (RGPD art. 6.1.f).</li>
+  <li><strong>Obligaciones legales</strong> que pudieran aplicarnos — (RGPD art. 6.1.c).</li>
+</ul>
+
+<h2>3. Ubicación: lo más importante</h2>
+<div class="box">
+  <p style="margin-top:0"><strong>La ubicación solo se comparte si eres conductor y pulsas «Iniciar ruta».</strong> No hay seguimiento en segundo plano sin esa acción, se muestra una notificación permanente mientras está activo y puedes detenerlo en cualquier momento con «Detener ruta». Al cerrar sesión o eliminar la cuenta, el servicio se detiene.</p>
+  <p style="margin-bottom:0">Los padres y estudiantes <strong>no</strong> comparten su ubicación con la app; solo consultan la posición del autobús del conductor al que se han vinculado.</p>
+</div>
+
+<h2>4. Menores de edad</h2>
+<p>La app está pensada para uso por personas adultas responsables del alumnado. Si eres menor de 14 años, necesitas la autorización de tu padre, madre o tutor legal para crear una cuenta. La localización del autobús no es un dato del menor: es la posición del vehículo, compartida por el conductor adulto. Recomendamos que los centros educativos informen a las familias del uso de la app y recaben su autorización cuando traten datos del alumnado.</p>
+
+<h2>5. Cuánto tiempo conservamos los datos</h2>
+<ul>
+  <li>Datos de cuenta y vinculación: mientras la cuenta esté activa.</li>
+  <li>Ubicación del autobús: se sobrescribe con cada nueva posición; se conserva la última hasta que la cuenta del conductor se elimina.</li>
+  <li>Tokens de notificaciones: mientras la cuenta esté activa o hasta que se cierre sesión.</li>
+  <li>Tras eliminar la cuenta: se borran el perfil, el token, la ubicación y las rutas/paradas del conductor. Los registros de facturación o de seguridad exigidos por ley, si existieran, se conservarían solo el plazo legal aplicable.</li>
+</ul>
+
+<h2>6. Con quién compartimos los datos</h2>
+<ul>
+  <li><strong>Google Firebase</strong> (Authentication, Cloud Firestore y Cloud Messaging, Google LLC / Google Ireland Ltd.): alojamiento de la base de datos, autenticación y notificaciones. Puede implicar transferencia internacional amparada por el Marco de Privacidad de Datos UE-EE. UU. y las cláusulas contractuales tipo de Google.</li>
+  <li><strong>OpenFreeMap</strong> (instancia pública de cartografía vectorial) y <strong>colaboradores de OpenStreetMap</strong>: al mostrar el mapa se solicita la cartografía y se transmite tu dirección IP y el área visible. No se envía tu ubicación al servidor de mapas; la app no está diseñada para ello.</li>
+  <li><strong>Conductores/familias vinculadas:</strong> el conductor ve el nombre y correo de las familias vinculadas; las familias ven la posición del autobús del conductor vinculado. No se comparte nada con usuarios no vinculados.</li>
+  <li><strong>Autoridades:</strong> solo cuando exista una obligación legal válida.</li>
+</ul>
+<p>No vendemos datos personales ni los usamos para publicidad.</p>
+
+<h2>7. Seguridad</h2>
+<p>Las comunicaciones viajan cifradas mediante HTTPS/TLS. El acceso a los datos está restringido por reglas de seguridad de Firestore: cada conductor solo puede escribir su propia posición, y solo las cuentas vinculadas pueden leerla. Las contraseñas las gestiona Firebase Authentication con hashing; la sesión se guarda en el almacenamiento privado del dispositivo. Ningún sistema es 100 % infalible: si detectas un problema de seguridad, comunícalo por el canal de contacto.</p>
+
+<h2>8. Tus derechos</h2>
+<p>Puedes ejercer los derechos de acceso, rectificación, supresión, limitación, portabilidad y oposición, así como retirar tu consentimiento en cualquier momento:</p>
+<ul>
+  <li><strong>Acceso y rectificación:</strong> consulta y edita tus datos en «Mi perfil» → «Editar perfil».</li>
+  <li><strong>Supresión:</strong> «Mi perfil» → «Configuración» → «Eliminar mi cuenta». Se borran tu perfil y tus datos asociados de forma inmediata.</li>
+  <li><strong>Retirada del consentimiento de ubicación:</strong> pulsa «Detener ruta» o desactiva el permiso de ubicación en los ajustes de Android.</li>
+  <li><strong>Otros derechos:</strong> escríbenos por el canal de contacto indicando tu correo de cuenta. Responderemos en el plazo máximo de un mes.</li>
+</ul>
+<p>También puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es">www.aepd.es</a>) o la autoridad de control de tu país.</p>
+
+<h2>9. Permisos del dispositivo</h2>
+<ul>
+  <li><strong>Ubicación precisa/aproximada:</strong> solo se solicita a los conductores al iniciar una ruta. Puedes denegarlo y la app seguirá siendo usable para el resto de funciones.</li>
+  <li><strong>Notificaciones:</strong> opcionales; sirven para avisos y para mostrar el aviso permanente del servicio de ubicación.</li>
+  <li><strong>Internet:</strong> necesaria para la cuenta, el mapa y las notificaciones.</li>
+</ul>
+
+<h2>10. Cambios en esta política</h2>
+<p>Si cambiamos la forma de tratar los datos, publicaremos una nueva versión con su fecha y, si el cambio es relevante, te pediremos de nuevo el consentimiento. La versión aceptada queda registrada en tu cuenta.</p>
+
+<h2>11. Contacto</h2>
+<p>Para cualquier duda sobre privacidad: <a href="https://github.com/Pausiar/proyecto-final-school-bus/issues">github.com/Pausiar/proyecto-final-school-bus/issues</a>.</p>
+</body>
+</html>

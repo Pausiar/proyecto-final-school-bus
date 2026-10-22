@@ -8,7 +8,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- La app funciona aunque el dispositivo no tenga GPS; no es obligatorio para instalarla -->
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+    <!-- Permite abrir el sitio web oficial en un navegador (visibilidad de paquetes en Android 11+) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 
     <application
         android:name=".SchoolBusApplication"
@@ -19,9 +29,12 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.Schoolbus">
 
-        <activity android:name=".MainActivity"
+        <activity
+            android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -29,21 +42,22 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".activities.Login" />
-        <activity android:name=".activities.Register" />
-        <activity android:name=".activities.DashboardActivity" />
-        <activity android:name=".activities.StudentList" />
-        <activity android:name=".activities.NotificationActivity" />
-        <activity android:name=".activities.ProfileActivity" />
-        <activity android:name=".activities.EditProfileActivity" />
-        <activity android:name=".activities.Settings" />
-        <activity android:name=".activities.About" />
-        <activity android:name=".activities.MapaConductorActivity" />
-        <activity android:name=".activities.MapaEstudianteActivity" />
-        <activity android:name=".activities.GestionRutasActivity" />
-        <activity android:name=".activities.GestionarParadasActivity" />
-        <activity android:name=".activities.GenerarCodigoActivity" />
-        <activity android:name=".activities.UsarCodigoActivity" />
+        <activity android:name=".activities.Login" android:exported="false" />
+        <activity android:name=".activities.Register" android:exported="false" />
+        <activity android:name=".activities.DashboardActivity" android:exported="false" />
+        <activity android:name=".activities.StudentList" android:exported="false" />
+        <activity android:name=".activities.NotificationActivity" android:exported="false" />
+        <activity android:name=".activities.ProfileActivity" android:exported="false" />
+        <activity android:name=".activities.EditProfileActivity" android:exported="false" />
+        <activity android:name=".activities.Settings" android:exported="false" />
+        <activity android:name=".activities.About" android:exported="false" />
+        <activity android:name=".activities.MapaConductorActivity" android:exported="false" />
+        <activity android:name=".activities.MapaEstudianteActivity" android:exported="false" />
+        <activity android:name=".activities.GestionRutasActivity" android:exported="false" />
+        <activity android:name=".activities.GestionarParadasActivity" android:exported="false" />
+        <activity android:name=".activities.GenerarCodigoActivity" android:exported="false" />
+        <activity android:name=".activities.UsarCodigoActivity" android:exported="false" />
+        <activity android:name=".activities.LegalActivity" android:exported="false" />
 
         <service
             android:name=".services.UbicacionService"
@@ -57,24 +71,6 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-
-        <receiver
-            android:name=".receivers.ProximidadReceiver"
-            android:enabled="true"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.example.school_bus.PROXIMIDAD" />
-            </intent-filter>
-        </receiver>
-
-        <receiver
-            android:name=".receivers.BootReceiver"
-            android:enabled="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-            </intent-filter>
-        </receiver>
 
     </application>
 </manifest>

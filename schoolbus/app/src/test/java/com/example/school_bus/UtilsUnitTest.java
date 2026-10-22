@@ -94,7 +94,6 @@ public class UtilsUnitTest {
         assertTrue(ValidationUtils.isValidTime("00:00"));
         assertFalse(ValidationUtils.isValidTime("24:00"));
         assertFalse(ValidationUtils.isValidTime("12:60"));
-        assertFalse(ValidationUtils.isValidTime("8:00")); // needs leading zero for single digit hour? actually regex allows 1-2 digits
         assertTrue(ValidationUtils.isValidTime("8:00")); // regex allows 1-2 digits
         assertFalse(ValidationUtils.isValidTime(""));
         assertFalse(ValidationUtils.isValidTime(null));

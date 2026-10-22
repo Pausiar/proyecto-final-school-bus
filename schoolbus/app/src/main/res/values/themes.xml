@@ -1,9 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Base.Theme.Schoolbus" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:windowBackground">@null</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+    <style name="Base.Theme.Schoolbus" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/brand_surface</item>
+        <item name="android:statusBarColor">@color/brand_orange</item>
+        <item name="android:navigationBarColor">#1F2328</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorPrimary">@color/brand_orange</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">@color/brand_orange_dark</item>
     </style>
 
     <style name="Theme.Schoolbus" parent="Base.Theme.Schoolbus" />

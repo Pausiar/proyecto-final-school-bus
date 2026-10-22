@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Reglas de seguridad de Cloud Firestore para School Bus.
+// Aplicar con: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Datos del usuario autenticado. Un conductor puede leer los perfiles de las
+    // familias que se han vinculado con él (consulta filtrada por linkedDriverUid).
+    match /users/{uid} {
+      allow get: if isSelf(uid)
+          || (signedIn() && resource.data.linkedDriverUid == request.auth.uid);
+      allow list: if signedIn() && request.query.limit <= 100
+          && resource.data.linkedDriverUid == request.auth.uid;
+      allow create: if isSelf(uid)
+          && request.resource.data.role in ['driver', 'parent', 'student']
+          && request.resource.data.email is string;
+      allow update: if isSelf(uid)
+          && request.resource.data.role == resource.data.role;
+      allow delete: if isSelf(uid);
+    }
+
+    // Posición del autobús: solo el conductor propietario escribe y solo las
+    // cuentas vinculadas a él pueden leerla. No se permite listar la colección.
+    match /buses/{driverUid} {
+      allow get: if signedIn() && (
+          isSelf(driverUid)
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.linkedDriverUid == driverUid
+      );
+      allow list: if false;
+      allow create, update: if isSelf(driverUid);
+      allow delete: if isSelf(driverUid);
+    }
+
+    // Rutas y paradas: privadas de cada conductor.
+    match /routes/{routeId} {
+      allow get, list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /stops/{stopId} {
+      allow get, list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Códigos de vinculación: el conductor crea uno, cualquier usuario autenticado
+    // puede consultar un código concreto (get) pero no listarlos. Caduca al usarse.
+    match /codigos_vinculacion/{codigo} {
+      allow get: if signedIn();
+      // Un conductor puede listar solo sus propios códigos (para rotarlos al generar uno nuevo).
+      allow list: if signedIn() && resource.data.driverUid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.driverUid == request.auth.uid;
+      allow update: if signedIn()
+          && resource.data.usado == false
+          && request.resource.data.usado == true
+          && request.resource.data.usadoPor == request.auth.uid;
+      allow delete: if signedIn() && resource.data.driverUid == request.auth.uid;
+    }
+
+    // Tokens de notificaciones: cada usuario gestiona el suyo.
+    match /device_tokens/{uid} {
+      allow read, write: if isSelf(uid);
+    }
+
+    // Avisos: los publica el equipo desde la consola; la app solo lee.
+    match /notifications/{notificationId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Cualquier otra colección queda cerrada por defecto.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

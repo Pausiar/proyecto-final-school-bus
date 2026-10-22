@@ -1,25 +1,32 @@
 package com.example.school_bus.activities;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+import com.example.school_bus.BuildConfig;
 import com.example.school_bus.R;
+import com.example.school_bus.firebase.FirebaseUserRepository;
+import com.example.school_bus.services.UbicacionService;
+import com.example.school_bus.session.SessionManager;
+import com.example.school_bus.utils.RoleUtils;
+import com.example.school_bus.utils.SettingsPrefs;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class Settings extends AppCompatActivity {
 
-    private static final String PREFS_NAME = "settings";
-    private static final String KEY_NOTIFICATIONS = "notifications_enabled";
-    private static final String KEY_INTERVAL = "location_interval";
-    private static final String KEY_RADIUS = "notification_radius";
-
     private MaterialSwitch switchNotifications;
-    private SeekBar seekInterval, seekRadius;
-    private TextView tvIntervalValue, tvRadiusValue;
+    private SeekBar seekInterval;
+    private TextView tvIntervalValue;
+    private TextView tvVersion;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,70 +42,114 @@ public class Settings extends AppCompatActivity {
 
         switchNotifications = findViewById(R.id.switchNotifications);
         seekInterval = findViewById(R.id.seekInterval);
-        seekRadius = findViewById(R.id.seekRadius);
         tvIntervalValue = findViewById(R.id.tvIntervalValue);
-        tvRadiusValue = findViewById(R.id.tvRadiusValue);
+        tvVersion = findViewById(R.id.tvSettingsVersion);
 
         loadPreferences();
 
         switchNotifications.setOnCheckedChangeListener((buttonView, isChecked) ->
-                saveBoolean(KEY_NOTIFICATIONS, isChecked)
-        );
+                SettingsPrefs.setNotificationsEnabled(this, isChecked));
 
         seekInterval.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                int value = Math.max(10, progress);
-                tvIntervalValue.setText(getResources().getQuantityString(R.plurals.settings_seconds, value, value));
+                int value = SettingsPrefs.clampInterval(progress);
+                tvIntervalValue.setText(getResources()
+                        .getQuantityString(R.plurals.settings_seconds, value, value));
             }
 
-            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
 
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
-                saveInt(KEY_INTERVAL, seekBar.getProgress());
+                int value = SettingsPrefs.clampInterval(seekBar.getProgress());
+                seekInterval.setProgress(value);
+                SettingsPrefs.setLocationIntervalSeconds(Settings.this, value);
+                // Reinicia el servicio para aplicar la nueva frecuencia.
+                if (RoleUtils.isDriver(Settings.this)
+                        && getSharedPreferences("route", MODE_PRIVATE).getBoolean("active", false)) {
+                    Intent service = new Intent(Settings.this, UbicacionService.class);
+                    stopService(service);
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        startForegroundService(service);
+                    } else {
+                        startService(service);
+                    }
+                }
             }
         });
 
-        seekRadius.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                int value = Math.max(100, progress);
-                tvRadiusValue.setText(getResources().getQuantityString(R.plurals.settings_meters, value, value));
-            }
+        LinearLayout rowPrivacy = findViewById(R.id.rowPrivacy);
+        rowPrivacy.setOnClickListener(v -> openLegal(LegalActivity.DOC_PRIVACY));
 
-            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+        LinearLayout rowTerms = findViewById(R.id.rowTerms);
+        rowTerms.setOnClickListener(v -> openLegal(LegalActivity.DOC_TERMS));
 
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                saveInt(KEY_RADIUS, seekBar.getProgress());
-            }
-        });
+        LinearLayout rowLicenses = findViewById(R.id.rowLicenses);
+        rowLicenses.setOnClickListener(v -> openLegal(LegalActivity.DOC_LICENSES));
+
+        LinearLayout rowDeleteAccount = findViewById(R.id.rowDeleteAccount);
+        rowDeleteAccount.setOnClickListener(v -> confirmDeleteAccount());
+
+        tvVersion.setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
     }
 
     private void loadPreferences() {
-        boolean notifications = getPrefs().getBoolean(KEY_NOTIFICATIONS, true);
-        int interval = getPrefs().getInt(KEY_INTERVAL, 40);
-        int radius = getPrefs().getInt(KEY_RADIUS, 650);
+        switchNotifications.setChecked(SettingsPrefs.notificationsEnabled(this));
 
-        switchNotifications.setChecked(notifications);
-
+        int interval = SettingsPrefs.locationIntervalSeconds(this);
         seekInterval.setProgress(interval);
-        tvIntervalValue.setText(getResources().getQuantityString(R.plurals.settings_seconds, interval, interval));
-
-        seekRadius.setProgress(radius);
-        tvRadiusValue.setText(getResources().getQuantityString(R.plurals.settings_meters, radius, radius));
+        tvIntervalValue.setText(getResources()
+                .getQuantityString(R.plurals.settings_seconds, interval, interval));
     }
 
-    private void saveBoolean(String key, boolean value) {
-        getPrefs().edit().putBoolean(key, value).apply();
+    private void openLegal(String document) {
+        startActivity(new Intent(this, LegalActivity.class)
+                .putExtra(LegalActivity.EXTRA_DOCUMENT, document));
     }
 
-    private void saveInt(String key, int value) {
-        getPrefs().edit().putInt(key, value).apply();
+    private void confirmDeleteAccount() {
+        boolean isDriver = RoleUtils.isDriver(this);
+        String message = isDriver
+                ? getString(R.string.delete_account_message_driver)
+                : getString(R.string.delete_account_message);
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.delete_account_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.delete_account_confirm, (dialog, which) -> deleteAccount())
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
-    private android.content.SharedPreferences getPrefs() {
-        return getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+    private void deleteAccount() {
+        // Detener cualquier compartición de ubicación antes de borrar los datos.
+        stopService(new Intent(this, UbicacionService.class));
+
+        FirebaseUserRepository repository = new FirebaseUserRepository(this);
+        repository.deleteAccount(new FirebaseUserRepository.SimpleCallback() {
+            @Override
+            public void onSuccess() {
+                FirebaseMessaging.getInstance().deleteToken();
+                SessionManager.clear(Settings.this);
+                Toast.makeText(Settings.this, R.string.delete_account_done, Toast.LENGTH_LONG).show();
+
+                Intent intent = new Intent(Settings.this, Login.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+            }
+
+            @Override
+            public void onError(String message) {
+                Toast.makeText(Settings.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadPreferences();
     }
 }

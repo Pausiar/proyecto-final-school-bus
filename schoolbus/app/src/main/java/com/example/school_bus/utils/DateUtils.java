@@ -37,6 +37,27 @@ public class DateUtils {
         return timestampToDate(millis);
     }
 
+    /**
+     * Describe un intervalo de tiempo en milisegundos de forma legible («hace 12 s»).
+     * Se usa para indicar la antigüedad de la última posición del autobús.
+     */
+    public static String formatRelativeTime(long millis) {
+        if (millis <= 0 || millis == Long.MAX_VALUE) return "sin datos";
+
+        long seconds = millis / 1000;
+        if (seconds < 10) return "ahora mismo";
+        if (seconds < 60) return "hace " + seconds + " s";
+
+        long minutes = seconds / 60;
+        if (minutes < 60) return "hace " + minutes + " min";
+
+        long hours = minutes / 60;
+        if (hours < 24) return "hace " + hours + " h";
+
+        long days = hours / 24;
+        return days == 1 ? "hace 1 día" : "hace " + days + " días";
+    }
+
     /** comprueba si una hora tiene formato válido. */
     public static boolean isValidTime(String time) {
         if (time == null || time.isEmpty()) return false;

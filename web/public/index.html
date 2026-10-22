@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Bus · El autobús escolar, en el mapa</title>
+<meta name="description" content="School Bus es una app Android gratuita para seguir el autobús escolar en tiempo real. El conductor comparte su ruta y las familias vinculadas ven dónde está. Descarga la APK firmada.">
+<meta name="theme-color" content="#E8721C">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/styles.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="School Bus · El autobús escolar, en el mapa">
+<meta property="og:description" content="Sigue el autobús escolar en tiempo real. App Android gratuita, sin anuncios y con privacidad por diseño.">
+<meta property="og:image" content="/assets/og.svg">
+<meta property="og:locale" content="es_ES">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "School Bus",
+  "operatingSystem": "Android 7.0 o superior",
+  "applicationCategory": "TravelApplication",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "softwareVersion": "{{VERSION}}",
+  "downloadUrl": "/descargar/latest"
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="School Bus, inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" role="img" focusable="false">
+          <rect x="4" y="7" width="24" height="15" rx="3" fill="#E8721C"/>
+          <rect x="7" y="10" width="7" height="5" rx="1" fill="#FFF4E8"/>
+          <rect x="17" y="10" width="7" height="5" rx="1" fill="#FFF4E8"/>
+          <circle cx="10" cy="24" r="2.6" fill="#1F2328"/>
+          <circle cx="22" cy="24" r="2.6" fill="#1F2328"/>
+          <rect x="14" y="3" width="4" height="3" rx="1" fill="#F5C842"/>
+        </svg>
+      </span>
+      <span>School Bus</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#funciones">Funciones</a>
+      <a href="#privacidad">Privacidad</a>
+      <a href="#descargar">Descargar</a>
+      <a class="nav-cta" href="/descargar/latest" data-download>Descargar APK</a>
+    </nav>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-movil">
+      <span class="sr-only">Abrir menú</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="#1F2328" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <nav id="menu-movil" class="mobile-nav" hidden aria-label="Navegación móvil">
+    <a href="#como-funciona">Cómo funciona</a>
+    <a href="#funciones">Funciones</a>
+    <a href="#privacidad">Privacidad</a>
+    <a href="#descargar">Descargar</a>
+    <a href="/privacidad">Política de privacidad</a>
+  </nav>
+</header>
+
+<main id="contenido">
+
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Transporte escolar · Android</p>
+        <h1>El autobús escolar,<br><span class="highlight">en el mapa.</span></h1>
+        <p class="lead">El conductor comparte su ruta con un código. Las familias vinculadas ven en tiempo real dónde está el autobús, sin grupos de mensajería ni llamadas.</p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/descargar/latest" data-download>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Descargar para Android
+          </a>
+          <a class="btn btn-ghost" href="#como-funciona">Ver cómo funciona</a>
+        </div>
+
+        <ul class="hero-facts">
+          <li><strong>Gratis</strong> y sin anuncios</li>
+          <li>La ubicación es <strong>del autobús</strong>, no del menor</li>
+          <li>Android <strong>7.0+</strong></li>
+        </ul>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 420 460" role="img" focusable="false">
+          <defs>
+            <linearGradient id="mapBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFF7EF"/>
+              <stop offset="1" stop-color="#FCE7D3"/>
+            </linearGradient>
+          </defs>
+          <rect x="20" y="30" width="380" height="400" rx="36" fill="url(#mapBg)" stroke="#F3D3B8"/>
+          <path d="M60 400V250c0-30 20-50 50-50h60c30 0 50 20 50 50v40c0 20 14 34 34 34h106" fill="none" stroke="#E8721C" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 22" />
+          <circle cx="60" cy="400" r="9" fill="#2E7D32"/>
+          <circle cx="360" cy="324" r="9" fill="#E8721C"/>
+          <g transform="translate(168 200)">
+            <rect x="-52" y="-30" width="104" height="62" rx="16" fill="#FFFFFF" stroke="#F3D3B8"/>
+            <text x="0" y="-6" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#9A7A63" letter-spacing="1.5">EN RUTA</text>
+            <text x="0" y="16" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#1F2328">hace 6 s</text>
+          </g>
+          <g transform="translate(210 300)">
+            <circle cx="0" cy="0" r="34" fill="#F5C842"/>
+            <rect x="-18" y="-11" width="36" height="21" rx="5" fill="#1F2328"/>
+            <rect x="-14" y="-8" width="10" height="7" rx="2" fill="#FFF4E8"/>
+            <rect x="4" y="-8" width="10" height="7" rx="2" fill="#FFF4E8"/>
+            <circle cx="-9" cy="12" r="4" fill="#1F2328"/>
+            <circle cx="9" cy="12" r="4" fill="#1F2328"/>
+          </g>
+          <g transform="translate(96 120)">
+            <rect x="-42" y="-22" width="84" height="44" rx="14" fill="#FFFFFF" stroke="#F3D3B8"/>
+            <text x="0" y="5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#1F2328">Ruta 4B</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip">
+    <div class="container strip-inner">
+      <p><span aria-hidden="true">🔒</span> La ubicación solo se comparte cuando el conductor pulsa <strong>Iniciar ruta</strong>.</p>
+      <a href="#privacidad">Cómo protegemos tus datos →</a>
+    </div>
+  </section>
+
+  <section id="como-funciona" class="section">
+    <div class="container">
+      <header class="section-head">
+        <p class="eyebrow">Tres pasos</p>
+        <h2>Cómo funciona</h2>
+        <p class="section-sub">Sin instalaciones en el centro ni paneles complicados: un código de 6 caracteres conecta cada autobús con su familias.</p>
+      </header>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>El conductor crea su ruta</h3>
+          <p>Desde la app, el conductor inicia sesión, elige la ruta del día y pulsa <strong>Iniciar ruta</strong>. Aparece una notificación permanente y la app empieza a compartir su posición.</p>
+          <p class="step-meta">Rol: conductor</p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>Comparte el código</h3>
+          <p>Genera un código de un solo uso y se lo da a las familias. Solo las cuentas que lo introducen quedan vinculadas a ese autobús. Al rotar el código, el anterior deja de valer.</p>
+          <p class="step-meta">Rol: conductor</p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3>La familia ve el bus</h3>
+          <p>El padre, madre o estudiante introduce el código una vez y abre el mapa: posición del autobús, ruta activa y cuándo se actualizó por última vez.</p>
+          <p class="step-meta">Rol: familia</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="funciones" class="section section-alt">
+    <div class="container">
+      <header class="section-head">
+        <p class="eyebrow">Qué incluye</p>
+        <h2>Funciones pensadas para el día a día</h2>
+      </header>
+
+      <div class="features">
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">📍</span>
+          <h3>Seguimiento en vivo</h3>
+          <p>La posición se actualiza cada 15 segundos (ajustable) y el mapa indica si la señal es reciente o se ha perdido.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">🗺️</span>
+          <h3>Mapa basado en OpenStreetMap</h3>
+          <p>Cartografía vectorial de OpenStreetMap servida por OpenFreeMap, sin cuentas de pago ni rastreadores. La app muestra la atribución obligatoria dentro del mapa.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">🚌</span>
+          <h3>Rutas y paradas</h3>
+          <p>El conductor crea sus rutas y paradas, y asigna la ruta que está realizando en cada servicio.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">🔔</span>
+          <h3>Avisos y notificaciones</h3>
+          <p>Avisos del servicio dentro de la app y notificaciones push, con un interruptor general en Configuración.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">👥</span>
+          <h3>Tres roles</h3>
+          <p>Conductor, padre/tutor y estudiante. Cada rol ve solo lo que le corresponde: el conductor su mapa y sus familias; la familia, el autobús vinculado.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">🛡️</span>
+          <h3>Privacidad por diseño</h3>
+          <p>Nadie ve el autobús si no tiene el código. El conductor puede detener la compartición en un toque y eliminar su cuenta y sus datos desde la app.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacidad" class="section">
+    <div class="container privacy-grid">
+      <div>
+        <p class="eyebrow">Privacidad y legalidad</p>
+        <h2>Datos mínimos y bajo tu control</h2>
+        <p class="section-sub">School Bus no vende datos, no incluye publicidad ni rastreadores, y no usa cookies en esta web.</p>
+
+        <ul class="checklist">
+          <li><strong>La ubicación es del autobús, no del menor.</strong> Solo el conductor comparte posición, y solo mientras activa la ruta.</li>
+          <li><strong>Consentimiento explícito.</strong> Al registrarte aceptas la política de privacidad y, al iniciar una ruta, se te explica qué se comparte antes de activarlo.</li>
+          <li><strong>Acceso restringido.</strong> Las reglas de la base de datos impiden leer el autobús si no estás vinculado con su código.</li>
+          <li><strong>Derecho de supresión.</strong> Eliminar la cuenta borra perfil, token de notificaciones, posición, rutas y paradas.</li>
+          <li><strong>Transparencia.</strong> Proveedores, transferencias internacionales y plazos están detallados en la política de privacidad.</li>
+        </ul>
+
+        <p class="inline-links">
+          <a href="/privacidad">Política de privacidad</a>
+          <a href="/terminos">Términos de uso</a>
+          <a href="/licencias">Licencias</a>
+        </p>
+      </div>
+
+      <aside class="privacy-card">
+        <h3>Qué datos se tratan</h3>
+        <dl>
+          <div><dt>Cuenta</dt><dd>Nombre, apellidos, email y rol</dd></div>
+          <div><dt>Ubicación</dt><dd>Solo del conductor, solo con la ruta activa</dd></div>
+          <div><dt>Notificaciones</dt><dd>Token del dispositivo</dd></div>
+          <div><dt>Rutas</dt><dd>Nombres, horarios y paradas que crea el conductor</dd></div>
+        </dl>
+        <p class="fineprint">Nada de publicidad. Nada de perfiles comerciales. Nada de cookies en la web.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="descargar" class="section section-download">
+    <div class="container download-grid">
+      <div class="download-copy">
+        <p class="eyebrow">Descarga</p>
+        <h2>Instala School Bus en tu Android</h2>
+        <p class="section-sub">La APK está firmada con nuestra clave de publicación y se sirve desde este mismo sitio. Puedes comprobar su huella SHA-256 antes de instalar.</p>
+
+        <div class="download-card" id="release-card">
+          <div class="download-card-head">
+            <div>
+              <p class="release-label">Última versión</p>
+              <p class="release-version"><span data-release-version>{{VERSION}}</span> <span class="release-badge">APK firmada</span></p>
+            </div>
+            <span class="release-size" data-release-size>{{SIZE}}</span>
+          </div>
+
+          <dl class="release-meta">
+            <div><dt>Android mínimo</dt><dd>7.0 (API 24)</dd></div>
+            <div><dt>Publicada</dt><dd><span data-release-date>{{DATE}}</span></dd></div>
+            <div><dt>Paquete</dt><dd><code>com.example.school_bus</code></dd></div>
+          </dl>
+
+          <a class="btn btn-primary btn-block" href="/descargar/latest" data-download>Descargar APK</a>
+
+          <div class="checksum">
+            <p class="checksum-label">SHA-256 de la descarga</p>
+            <div class="checksum-row">
+              <code data-release-sha>{{SHA256}}</code>
+              <button type="button" class="copy-btn" data-copy-target="[data-release-sha]">Copiar</button>
+            </div>
+          </div>
+
+          <p class="download-note" data-release-status role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="install">
+        <h3>Instalar en 4 pasos</h3>
+        <ol class="install-steps">
+          <li>Descarga la APK en tu móvil Android.</li>
+          <li>Abre el archivo descargado. Si es la primera vez, Android pedirá permitir la instalación desde esa app (Ajustes → Instalar apps desconocidas). Es el aviso estándar para cualquier app que no venga de Play Store.</li>
+          <li>Comprueba el nombre del archivo y la huella SHA-256 si quieres verificar la descarga.</li>
+          <li>Abre School Bus, crea una cuenta y acepta la política de privacidad.</li>
+        </ol>
+
+        <details class="verify">
+          <summary>Verificar la integridad del archivo</summary>
+          <div>
+            <p>Linux o macOS:</p>
+            <pre><code>sha256sum schoolbus-{{VERSION}}.apk</code></pre>
+            <p>Windows PowerShell:</p>
+            <pre><code>Get-FileHash .\schoolbus-{{VERSION}}.apk -Algorithm SHA256</code></pre>
+            <p>El resultado debe coincidir exactamente con el SHA-256 mostrado arriba.</p>
+          </div>
+        </details>
+
+        <p class="fineprint">Si Android muestra el aviso «esta app no es segura», se debe a que la instalación no proviene de Play Store. La firma de la APK es válida; puedes comprobar el certificado con la huella publicada en <a href="/seguridad">Seguridad y firma</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <header class="section-head">
+        <p class="eyebrow">Preguntas frecuentes</p>
+        <h2>Antes de instalar</h2>
+      </header>
+      <div class="faq">
+        <details>
+          <summary>¿Es gratis?</summary>
+          <p>Sí. Es un proyecto académico (2DAM, curso 2025/2026) sin ánimo de lucro, sin compras dentro de la app ni publicidad.</p>
+        </details>
+        <details>
+          <summary>¿Por qué Android avisa al instalar?</summary>
+          <p>Porque la descarga no viene de Play Store. El aviso lo muestra el sistema para cualquier APK externa. Nuestra APK está firmada con una clave propia; publicamos su huella SHA-256 para que puedas comprobarla.</p>
+        </details>
+        <details>
+          <summary>¿Puedo ver el autobús sin ser familia?</summary>
+          <p>No. Solo las cuentas que introducen el código del conductor quedan vinculadas, y el conductor puede invalidar ese código generando uno nuevo.</p>
+        </details>
+        <details>
+          <summary>¿La app rastrea a mi hijo?</summary>
+          <p>No. La app comparte la posición del autobús que activa el conductor. No pide ni transmite la ubicación de padres o estudiantes.</p>
+        </details>
+        <details>
+          <summary>¿Necesito conexión a internet?</summary>
+          <p>Sí, para iniciar sesión, cargar el mapa y recibir la posición del autobús. La cartografía se descarga bajo demanda igual que en cualquier mapa en línea.</p>
+        </details>
+        <details>
+          <summary>¿Dónde se guardan mis datos?</summary>
+          <p>En Google Firebase (Authentication, Firestore y Cloud Messaging). Los detalles, bases jurídicas y plazos están en la <a href="/privacidad">política de privacidad</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand brand-footer" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img" focusable="false">
+            <rect x="4" y="7" width="24" height="15" rx="3" fill="#E8721C"/>
+            <rect x="7" y="10" width="7" height="5" rx="1" fill="#FFF4E8"/>
+            <rect x="17" y="10" width="7" height="5" rx="1" fill="#FFF4E8"/>
+            <circle cx="10" cy="24" r="2.6" fill="#1F2328"/>
+            <circle cx="22" cy="24" r="2.6" fill="#1F2328"/>
+            <rect x="14" y="3" width="4" height="3" rx="1" fill="#F5C842"/>
+          </svg>
+        </span>
+        <span>School Bus</span>
+      </a>
+      <p class="footer-note">Proyecto final 2DAM · 2025/2026<br>Pau Silvestre Arnandis · Mario Alexandru Mincu · Khadija</p>
+    </div>
+
+    <nav aria-label="Enlaces legales">
+      <h2 class="footer-title">Legal</h2>
+      <ul>
+        <li><a href="/aviso-legal">Aviso legal</a></li>
+        <li><a href="/privacidad">Privacidad</a></li>
+        <li><a href="/terminos">Términos de uso</a></li>
+        <li><a href="/cookies">Cookies</a></li>
+        <li><a href="/licencias">Licencias y créditos</a></li>
+        <li><a href="/seguridad">Seguridad y firma</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Recursos">
+      <h2 class="footer-title">Recursos</h2>
+      <ul>
+        <li><a href="/descargar/latest" data-download>Descargar APK</a></li>
+        <li><a href="#como-funciona">Cómo funciona</a></li>
+        <li><a href="#privacidad">Privacidad</a></li>
+        <li><a href="https://github.com/Pausiar/proyecto-final-school-bus" rel="noopener">Código en GitHub</a></li>
+        <li><a href="https://github.com/Pausiar/proyecto-final-school-bus/issues" rel="noopener">Soporte</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© 2026 School Bus · Distribuido gratuitamente con fines educativos.</p>
+    <p>Cartografía © colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, bajo ODbL.</p>
+  </div>
+</footer>
+
+<script src="/assets/main.js" defer></script>
+</body>
+</html>

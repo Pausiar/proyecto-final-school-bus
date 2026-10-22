@@ -4,6 +4,7 @@
     android:orientation="vertical"
     android:gravity="center"
     android:background="#F5F5F5"
+    android:fitsSystemWindows="true"
     android:padding="32dp"
     android:layout_width="match_parent"
     android:layout_height="match_parent">

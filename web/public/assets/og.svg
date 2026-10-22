@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="School Bus: el autobús escolar, en el mapa">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF7EF"/>
+      <stop offset="1" stop-color="#F9DFC6"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E8721C"/>
+      <stop offset="1" stop-color="#F5C842"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <path d="M-20 540C180 470 260 380 340 300c70-70 150-90 250-80s160 60 270 40 250-70 380-40" fill="none" stroke="url(#road)" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 26" opacity=".8"/>
+  <circle cx="340" cy="300" r="14" fill="#2E7D32"/>
+  <circle cx="1110" cy="270" r="14" fill="#E8721C"/>
+
+  <g transform="translate(96 150)">
+    <rect x="0" y="0" width="380" height="300" rx="28" fill="#FFFFFF" stroke="#F3D3B8"/>
+    <text x="32" y="58" font-family="system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="3" fill="#B08A6E">EN DIRECTO</text>
+    <text x="32" y="108" font-family="system-ui, sans-serif" font-size="40" font-weight="800" fill="#1F2328">Ruta 4B</text>
+    <rect x="32" y="134" width="220" height="52" rx="26" fill="#F5C842"/>
+    <text x="56" y="167" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#1F2328">hace 6 s</text>
+    <g transform="translate(70 250)">
+      <rect x="-40" y="-22" width="80" height="46" rx="10" fill="#E8721C"/>
+      <rect x="-32" y="-14" width="24" height="16" rx="3" fill="#FFF4E8"/>
+      <rect x="8" y="-14" width="24" height="16" rx="3" fill="#FFF4E8"/>
+      <circle cx="-22" cy="26" r="9" fill="#1F2328"/>
+      <circle cx="22" cy="26" r="9" fill="#1F2328"/>
+    </g>
+    <text x="130" y="268" font-family="system-ui, sans-serif" font-size="20" fill="#6F767C">posición compartida</text>
+  </g>
+
+  <g transform="translate(560 150)">
+    <text x="0" y="40" font-family="system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="4" fill="#C4550A">SCHOOL BUS</text>
+    <text x="0" y="130" font-family="system-ui, sans-serif" font-size="72" font-weight="800" fill="#1F2328">El autobús escolar,</text>
+    <text x="0" y="206" font-family="system-ui, sans-serif" font-size="72" font-weight="800" fill="#E8721C">en el mapa.</text>
+    <text x="0" y="268" font-family="system-ui, sans-serif" font-size="26" fill="#4B5359">App Android gratuita para familias y conductores.</text>
+    <g transform="translate(0 300)">
+      <rect x="0" y="0" width="250" height="64" rx="32" fill="#E8721C"/>
+      <text x="125" y="41" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">Descargar APK</text>
+      <text x="278" y="41" font-family="system-ui, sans-serif" font-size="20" fill="#6F767C">Sin anuncios · v{{VERSION}}</text>
+    </g>
+  </g>
+</svg>

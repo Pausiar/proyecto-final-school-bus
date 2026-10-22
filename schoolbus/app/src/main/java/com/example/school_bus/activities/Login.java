@@ -17,6 +17,7 @@ import com.example.school_bus.models.User;
 import com.example.school_bus.session.SessionManager;
 import com.example.school_bus.utils.NetworkUtils;
 import com.example.school_bus.utils.ValidationUtils;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class Login extends AppCompatActivity {
 
@@ -39,7 +40,10 @@ public class Login extends AppCompatActivity {
         btnLogin.setOnClickListener(v -> login());
 
         TextView tvGoRegister = findViewById(R.id.tvGoRegister);
-        tvGoRegister.setOnClickListener(v -> startActivity(new Intent(Login.this, Register.class)));
+        tvGoRegister.setOnClickListener(v -> {
+            startActivity(new Intent(Login.this, Register.class));
+            finish();
+        });
     }
 
     private void login() {
@@ -53,7 +57,7 @@ public class Login extends AppCompatActivity {
         }
 
         if (!NetworkUtils.hasConnection(this)) {
-            Toast.makeText(this, "Sin conexión a internet", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.no_connection, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -62,6 +66,7 @@ public class Login extends AppCompatActivity {
             @Override
             public void onSuccess(User user) {
                 SessionManager.saveUser(Login.this, user);
+                registerDeviceToken();
                 goToDashboard();
             }
 
@@ -73,16 +78,30 @@ public class Login extends AppCompatActivity {
         });
     }
 
+    private void registerDeviceToken() {
+        FirebaseMessaging.getInstance().getToken().addOnSuccessListener(token ->
+                userRepository.saveDeviceToken(token, new FirebaseUserRepository.SimpleCallback() {
+                    @Override
+                    public void onSuccess() {
+                        // Registrado para recibir avisos.
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        android.util.Log.w("Login", "No se pudo registrar el token: " + message);
+                    }
+                }));
+    }
+
     private void setLoading(boolean loading) {
         btnLogin.setEnabled(!loading);
-        btnLogin.setText(loading ? "Entrando..." : "Iniciar sesión");
+        btnLogin.setText(loading ? getString(R.string.logging_in) : getString(R.string.login_button));
         if (progressBar != null) {
             progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         }
     }
 
     private void goToDashboard() {
-        Toast.makeText(this, "Login correcto", Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, DashboardActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);

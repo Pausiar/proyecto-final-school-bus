@@ -6,7 +6,6 @@ import android.content.SharedPreferences;
 import androidx.annotation.NonNull;
 
 import com.example.school_bus.models.User;
-import com.google.firebase.messaging.FirebaseMessaging;
 
 public final class SessionManager {
 
@@ -105,11 +104,12 @@ public final class SessionManager {
         return (name + " " + surname).trim();
     }
 
+    /**
+     * Borra la sesión local. El cierre de sesión completo (token de notificaciones,
+     * servicio de ubicación y datos remotos) lo orquesta ProfileActivity.
+     */
     public static void clear(@NonNull Context context) {
         getPreferences(context).edit().clear().apply();
-        // Elimina token FCM para evitar notificaciones en sesión cerrada
-        FirebaseMessaging.getInstance().deleteToken()
-                .addOnFailureListener(e -> android.util.Log.w("SessionManager", "Error borrando token FCM", e));
     }
 
     private static SharedPreferences getPreferences(@NonNull Context context) {

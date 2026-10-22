@@ -1,0 +1,5 @@
+dist/
+node_modules/
+wrangler.local.jsonc
+.wrangler/
+.upload-token

@@ -1,12 +1,11 @@
 package com.example.school_bus;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
-
-import static org.mockito.Mockito.*;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_SELF;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -14,48 +13,52 @@ import android.content.SharedPreferences;
 import com.example.school_bus.models.User;
 import com.example.school_bus.session.SessionManager;
 
-@RunWith(MockitoJUnitRunner.class)
+import org.junit.Before;
+import org.junit.Test;
+
 public class SessionManagerTest {
 
-    @Mock
-    Context mockContext;
+    private Context context;
+    private SharedPreferences prefs;
+    private SharedPreferences.Editor editor;
 
-    @Mock
-    SharedPreferences mockPrefs;
-
-    @Mock
-    SharedPreferences.Editor mockEditor;
+    @Before
+    public void setUp() {
+        context = mock(Context.class);
+        prefs = mock(SharedPreferences.class);
+        editor = mock(SharedPreferences.Editor.class, RETURNS_SELF);
+        when(context.getSharedPreferences("session", Context.MODE_PRIVATE)).thenReturn(prefs);
+        when(prefs.edit()).thenReturn(editor);
+    }
 
     @Test
-    public void testSaveAndGetUser() {
-        when(mockContext.getSharedPreferences("session", Context.MODE_PRIVATE)).thenReturn(mockPrefs);
-        when(mockPrefs.edit()).thenReturn(mockEditor);
-        when(mockEditor.putString(anyString(), anyString())).thenReturn(mockEditor);
-        when(mockEditor.apply()).thenReturn(true);
-
+    public void saveUserGuardaTodosLosCampos() {
         User user = new User("uid123", "Juan", "García", "juan@test.com", "driver");
         user.setPhone("612345678");
         user.setLinkedDriverUid("driver456");
 
-        // SessionManager.saveUser(mockContext, user); // Cannot test static easily without PowerMock
-        // Instead verify the logic manually
-        assertEquals("uid123", user.getId());
-        assertEquals("Juan", user.getName());
-        assertEquals("García", user.getSurname());
-        assertEquals("juan@test.com", user.getEmail());
-        assertEquals("driver", user.getRole());
-        assertEquals("612345678", user.getPhone());
-        assertEquals("driver456", user.getLinkedDriverUid());
+        SessionManager.saveUser(context, user);
+
+        verify(editor).putString("uid", "uid123");
+        verify(editor).putString("name", "Juan");
+        verify(editor).putString("surname", "García");
+        verify(editor).putString("email", "juan@test.com");
+        verify(editor).putString("role", "driver");
+        verify(editor).putString("phone", "612345678");
+        verify(editor).putString("linked_driver_uid", "driver456");
+        verify(editor).apply();
     }
 
     @Test
-    public void testSafeValue() {
-        // Test the private safeValue method behavior indirectly
+    public void saveUserNoRompeConValoresNulos() {
         User user = new User();
-        user.setId(null);
-        user.setName(null);
-        // Should not crash with null values
-        assertNull(user.getId());
-        assertNull(user.getName());
+        SessionManager.saveUser(context, user);
+        verify(editor).putString(eq("name"), eq(""));
+    }
+
+    @Test
+    public void getEmailDevuelveElValorGuardado() {
+        when(prefs.getString("email", "")).thenReturn("familia@test.com");
+        assertEquals("familia@test.com", SessionManager.getEmail(context));
     }
 }

@@ -11,7 +11,10 @@ import androidx.core.app.NotificationCompat;
 
 import com.example.school_bus.MainActivity;
 import com.example.school_bus.R;
+import com.example.school_bus.utils.SettingsPrefs;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
@@ -22,22 +25,35 @@ public class SchoolBusMessagingService extends FirebaseMessagingService {
 
     private static final String CHANNEL_ID = "schoolbus_push_channel";
     private static final int NOTIFICATION_ID = 2001;
+    private static final String COL_TOKENS = "device_tokens";
 
     @Override
     public void onNewToken(@NonNull String token) {
         super.onNewToken(token);
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            // Sin sesión no asociamos el dispositivo a ninguna cuenta.
+            return;
+        }
+
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         Map<String, Object> data = new HashMap<>();
+        data.put("uid", uid);
         data.put("token", token);
         data.put("actualizado", System.currentTimeMillis());
+
         FirebaseFirestore.getInstance()
-                .collection("device_tokens")
-                .document(token)
-                .set(data);
+                .collection(COL_TOKENS)
+                .document(uid)
+                .set(data, SetOptions.merge());
     }
 
     @Override
     public void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
-        String title = "school-bus";
+        if (!SettingsPrefs.notificationsEnabled(this)) {
+            return;
+        }
+
+        String title = getString(R.string.app_name);
         String body = "";
 
         if (remoteMessage.getNotification() != null) {
@@ -50,6 +66,10 @@ public class SchoolBusMessagingService extends FirebaseMessagingService {
         } else if (!remoteMessage.getData().isEmpty()) {
             title = remoteMessage.getData().getOrDefault("title", title);
             body = remoteMessage.getData().getOrDefault("body", body);
+        }
+
+        if (body.trim().isEmpty()) {
+            return;
         }
 
         mostrarNotificacion(title, body);
@@ -68,7 +88,9 @@ public class SchoolBusMessagingService extends FirebaseMessagingService {
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(title)
                 .setContentText(body)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                 .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setContentIntent(pending);
 
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -81,9 +103,10 @@ public class SchoolBusMessagingService extends FirebaseMessagingService {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
-                    "notificaciones school-bus",
+                    getString(R.string.push_channel_name),
                     NotificationManager.IMPORTANCE_DEFAULT
             );
+            channel.setDescription(getString(R.string.push_channel_desc));
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) {
                 manager.createNotificationChannel(channel);

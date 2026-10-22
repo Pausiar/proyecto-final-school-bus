@@ -12,6 +12,9 @@ public class User {
     private boolean active;
     private String profilePhoto;
     private String linkedDriverUid;
+    private boolean acceptedPrivacy;
+    private String privacyVersion;
+    private long acceptedPrivacyAt;
 
     public User() {}
 
@@ -53,6 +56,15 @@ public class User {
 
     public String getLinkedDriverUid() { return linkedDriverUid; }
     public void setLinkedDriverUid(String linkedDriverUid) { this.linkedDriverUid = linkedDriverUid; }
+
+    public boolean isAcceptedPrivacy() { return acceptedPrivacy; }
+    public void setAcceptedPrivacy(boolean acceptedPrivacy) { this.acceptedPrivacy = acceptedPrivacy; }
+
+    public String getPrivacyVersion() { return privacyVersion; }
+    public void setPrivacyVersion(String privacyVersion) { this.privacyVersion = privacyVersion; }
+
+    public long getAcceptedPrivacyAt() { return acceptedPrivacyAt; }
+    public void setAcceptedPrivacyAt(long acceptedPrivacyAt) { this.acceptedPrivacyAt = acceptedPrivacyAt; }
 
     @Override
     public String toString() {

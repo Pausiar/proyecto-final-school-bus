@@ -1,76 +1,118 @@
-# proyecto-final-school-bus
-# School-Bus  
+# School Bus · Seguimiento del autobús escolar
 
-Es una aplicación Android que permite a estudiantes y familias seguir el autobús escolar en tiempo real, viendo su ruta y su ubicación actual en un mapa. 
-Los conductores pueden enviar su posición, gestionar el recorrido y avisar de llegadas. 
-El sistema mejora la seguridad, organización y comunicación del transporte escolar. 
-Una posible implementación futura podría ser el sistema de reservas dento del bus, para poder asegurarte un asiento para tus hijos.
+Aplicación Android nativa (Java) para que **los conductores compartan la posición del autobús** y
+**las familias vinculadas la consulten en tiempo real**, junto con el sitio web oficial desde el
+que se descarga la APK firmada.
 
+Proyecto final del ciclo **2DAM** (curso 2025/2026): Pau Silvestre Arnandis, Mario Alexandru Mincu y Khadija.
 
-## Plan técnico  
+---
 
- Plataforma: Android Studio – Java 
+## Qué hace
 
- BD: SQLite (simple) o PostgreSQL (pro) 
+| Rol | Puede |
+| --- | --- |
+| **Conductor** | Crear rutas y paradas, elegir la ruta del servicio, generar un código de vinculación, iniciar/detener la compartición de ubicación y ver las familias vinculadas. |
+| **Padre / tutor** | Vincularse con un código, ver el autobús en el mapa, su ruta y la antigüedad de la última posición. |
+| **Estudiante** | Igual que la familia, con su propia cuenta. |
 
-## Servicios: 
+- Seguimiento en Firestore: `buses/{driverUid}` con `lat`, `lng`, `actualizado`, `activo`, `ruta`.
+- Mapa vectorial **MapLibre Native + OpenFreeMap** sobre datos de OpenStreetMap, con atribución visible (sin claves ni registro; las teselas clásicas de OpenStreetMap bloquean las apps).
+- Servicio en primer plano con notificación permanente y frecuencia configurable (5–120 s; 15 s por defecto).
+- Vinculación mediante código de un solo uso, no enumerable, rotado al generar uno nuevo.
+- Avisos, notificaciones push, configuración de notificaciones y frecuencia.
+- **Legal**: consentimiento al registrarse, consentimiento específico de ubicación, textos legales dentro
+  de la app, eliminación de cuenta con borrado de datos (RGPD art. 17).
+- APK de release firmada (v2/v3) y publicada con su SHA-256.
 
-Google Maps SDK 
+## Estructura
 
-FusedLocationProvider (GPS) 
-
- ## Roles: 
-
-Conductor 
-
-Estudiante 
-
-Padres 
-
-  ## Módulos: 
-
-Inicio de sesión 
-
-Gestión de usuarios 
-
-Mapa del conductor 
-
-Mapa del estudiante/padre 
-
-Gestión de rutas 
-
-## Integración Firebase
-
-La app ya quedó preparada para usar Firebase Authentication y Firebase Realtime Database desde Android.
-
-Qué quedó conectado:
-
-- Registro de usuario con Email/Password en Firebase Authentication.
-- Guardado del perfil del usuario en Realtime Database bajo `users/{uid}`.
-- Login con Firebase y carga del perfil remoto en la pantalla de perfil.
-- Fallback local a SQLite si Firebase aún no está configurado.
-
-Pasos que faltan en Firebase Console:
-
-1. Crear un proyecto en Firebase.
-2. Habilitar Authentication con el proveedor Email/Password.
-3. Crear una Realtime Database.
-
-Los valores de Firebase ya están cargados en el proyecto a partir del archivo `google-services.json` proporcionado.
-
-Reglas iniciales recomendadas para Realtime Database:
-
-```json
-{
-  "rules": {
-    "users": {
-      "$uid": {
-        ".read": "$uid === auth.uid",
-        ".write": "$uid === auth.uid"
-      }
-    }
-  }
-}
+```
+.
+├── schoolbus/                      # Proyecto Android (Gradle + Java)
+│   ├── app/src/main/java/com/example/school_bus/
+│   │   ├── activities/             # Login, registro, dashboard, mapas, rutas, paradas, ajustes, legal
+│   │   ├── firebase/               # Autenticación, perfiles, ubicación del autobús
+│   │   ├── services/               # Servicio de ubicación y mensajería FCM
+│   │   ├── models/  utils/  session/  adapters/  database/
+│   │   └── MainActivity.java
+│   ├── app/src/main/res/           # Layouts, textos, temas y menús
+│   ├── app/src/main/assets/legal/  # Privacidad, términos y licencias (offline)
+│   ├── firebase/firestore.rules    # Reglas de seguridad
+│   ├── firebase/README.md          # Modelo de datos y configuración
+│   └── SIGNING.md                  # Firma, keystore y publicación
+├── web/                            # Sitio oficial (estático + Worker de Cloudflare)
+├── LEGAL.md                        # Revisión de legalidad y tareas pendientes
+└── (documentación del proyecto: memoria, propuesta, presupuesto, diagramas…)
 ```
 
-No he podido automatizar la creación del proyecto Firebase ni descargar un MCP específico para Firebase porque ese conector no está disponible en este entorno. La alternativa oficial más cercana es el asistente de Android Studio en `Tools > Firebase`.
+## Requisitos
+
+- Android Studio (Ladybug o superior) o JDK 17 + Android SDK 36 + Gradle 8.13 (wrapper incluido).
+- Cuenta/proyecto Firebase del archivo `schoolbus/app/google-services.json` (o el tuyo propio).
+- Node 18+ solo para reconstruir el sitio web.
+
+## Compilar y ejecutar
+
+```bash
+cd schoolbus
+./gradlew :app:assembleDebug        # APK de desarrollo
+./gradlew :app:testDebugUnitTest    # pruebas unitarias
+./gradlew :app:assembleRelease      # APK firmada (requiere keystore, ver SIGNING.md)
+```
+
+El build de release lee `keystore.properties`. Si no existe, la firma falla: es intencionado.
+
+Pruebas unitarias actuales (36): validaciones de formularios y rutas, fechas, distancia de paradas,
+preferencias, roles y `SessionManager` con Mockito.
+
+## Configurar Firebase
+
+Resumen (detalle en [`schoolbus/firebase/README.md`](schoolbus/firebase/README.md)):
+
+1. Authentication → Email/Password habilitado.
+2. Cloud Firestore creado (recomendado `europe-west1`).
+3. Reglas desplegadas: `firebase deploy --only firestore:rules`.
+4. Opcional: Cloud Messaging para avisos push.
+
+Realtime Database **ya no se usa**; todo el seguimiento está en Firestore.
+
+## Sitio web y descargas
+
+- Código en [`web/`](web/), documentación en [`web/README.md`](web/README.md).
+- Publicado en <https://site-e5af1ebfda424da7898620238625d6cb.freebuff.page>.
+- Descarga estable: `/descargar/latest` → APK inmutable de la versión vigente.
+- Huellas de la APK y del certificado en `/seguridad`, y metadatos en `/api/release`.
+- La APK (21 MB) se guarda en el bucket R2 del sitio y se publica con `node upload.mjs`; no viaja
+  entre los archivos estáticos porque supera su límite de tamaño.
+
+```bash
+cd web
+SITE_URL=https://tu-dominio node build.mjs    # requiere la APK de release compilada
+SITE_URL=https://tu-dominio node upload.mjs   # publica la APK en R2 (token en .upload-token)
+```
+
+## Legalidad
+
+La app y la web incorporan:
+
+- Política de privacidad, términos de uso, aviso legal, cookies (no se usan), licencias y atribución de OpenStreetMap.
+- Consentimiento explícito y versionado, minimización de datos, derechos y borrado de cuenta.
+- Reglas de acceso en Firestore, HTTPS, sin publicidad ni rastreadores.
+
+Antes de un uso real hay acciones que solo puede completar la persona titular (datos fiscales,
+correo de privacidad, DPA con proveedores, autorizaciones del centro, verificación de conductores).
+Están listadas en [`LEGAL.md`](LEGAL.md).
+
+## Limitaciones conocidas
+
+- El rol de conductor se elige al registrarse; en producción debería aprobarlo el centro.
+- Los códigos no tienen límite de intentos del lado del servidor (se recomienda App Check + Cloud Functions).
+- La posición depende de la cobertura y la batería; la app no es un sistema de emergencias.
+- El identificador `com.example.school_bus` debería cambiarse antes de publicar en Google Play, junto con un nuevo `google-services.json`.
+
+## Documentación del proyecto
+
+- [`porpuesta-proyecto-final.md`](porpuesta-proyecto-final.md) — propuesta y objetivos SMART.
+- [`memoria-school-bus.md`](memoria-school-bus.md) — memoria (también en HTML/PDF).
+- [`analisis-riesgos.md`](analisis-riesgos.md), [`presupost.md`](presupost.md), [`data.sql`](data.sql) y diagramas.

@@ -1,0 +1,30 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/assets/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/privacidad
+  Cache-Control: public, max-age=300, must-revalidate
+
+/aviso-legal
+  Cache-Control: public, max-age=300, must-revalidate
+
+/terminos
+  Cache-Control: public, max-age=300, must-revalidate
+
+/cookies
+  Cache-Control: public, max-age=300, must-revalidate
+
+/licencias
+  Cache-Control: public, max-age=300, must-revalidate
+
+/seguridad
+  Cache-Control: public, max-age=300, must-revalidate

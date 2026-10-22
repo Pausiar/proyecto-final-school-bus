@@ -10,7 +10,6 @@ import com.example.school_bus.activities.DashboardActivity;
 import com.example.school_bus.activities.Login;
 import com.example.school_bus.activities.Register;
 import com.example.school_bus.session.SessionManager;
-import com.example.school_bus.utils.PermisosUtils;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class MainActivity extends AppCompatActivity {
@@ -18,11 +17,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        // solicitar notificaciones push si es necesario
-        if (!PermisosUtils.tienePermisosFMC(this)) {
-            PermisosUtils.solicitarPermisosFMC(this, 200);
-        }
 
         if (openRoleHome()) {
             return;
@@ -40,6 +34,7 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, Register.class)));
     }
 
+    /** Si ya hay una sesión válida, entra directamente al panel principal. */
     private boolean openRoleHome() {
         String email = SessionManager.getEmail(this);
         if (email.isEmpty()) {
@@ -51,15 +46,11 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
 
-        Intent intent = new Intent(this, resolveHomeClass(SessionManager.getRole(this)));
+        Intent intent = new Intent(this, DashboardActivity.class);
         intent.putExtra("email", email);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
         return true;
-    }
-
-    private Class<?> resolveHomeClass(String role) {
-        return DashboardActivity.class;
     }
 }

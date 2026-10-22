@@ -30,11 +30,11 @@
 -keep class com.google.android.gms.** { *; }
 -dontwarn com.google.android.gms.**
 
-# --- osmdroid ---
--keep class org.osmdroid.** { *; }
--dontwarn org.osmdroid.**
+# --- MapLibre Native ---
+-keep class org.maplibre.android.** { *; }
+-dontwarn org.maplibre.**
 
-# --- SLF4J / Logging (used by osmdroid) ---
+# --- SLF4J / Logging (used by MapLibre) ---
 -keep class org.slf4j.** { *; }
 -dontwarn org.slf4j.**
 

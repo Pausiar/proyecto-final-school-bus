@@ -1,6 +1,7 @@
 package com.example.school_bus.models;
 
 import java.io.Serializable;
+import java.util.Locale;
 
 public class Stop implements Serializable {
 
@@ -117,11 +118,11 @@ public class Stop implements Serializable {
     }
 
     public String getFullDescription() {
-        return String.format("%s - %s (Orden: %d)", stopName, address, stopOrder);
+        return String.format(Locale.getDefault(), "%s - %s (Orden: %d)", stopName, address, stopOrder);
     }
 
     public String getCoordinatesString() {
-        return String.format("%.6f, %.6f", latitude, longitude);
+        return String.format(Locale.US, "%.6f, %.6f", latitude, longitude);
     }
 
     public boolean isStopActive() {

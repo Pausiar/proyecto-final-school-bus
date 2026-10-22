@@ -14,17 +14,22 @@ import com.example.school_bus.R;
 import com.example.school_bus.adapters.StudentAdapter;
 import com.example.school_bus.database.FirebaseHelper;
 import com.example.school_bus.models.Student;
+import com.example.school_bus.session.SessionManager;
+import com.example.school_bus.utils.RoleUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Familias vinculadas al conductor mediante código de invitación.
+ */
 public class StudentList extends AppCompatActivity {
 
     RecyclerView recyclerView;
     TextView tvEmptyStudents;
     StudentAdapter adapter;
-    List<Student> students;
+    List<Student> families;
     FirebaseHelper firebaseHelper;
 
     @Override
@@ -34,56 +39,70 @@ public class StudentList extends AppCompatActivity {
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
         toolbar.setNavigationOnClickListener(v -> finish());
+        setTitle(R.string.linked_families_title);
+
+        if (!RoleUtils.isDriver(this)) {
+            Toast.makeText(this, R.string.only_driver_section, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         recyclerView = findViewById(R.id.recyclerStudents);
         tvEmptyStudents = findViewById(R.id.tvEmptyStudents);
+        tvEmptyStudents.setText(R.string.linked_families_empty);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         firebaseHelper = new FirebaseHelper();
-        students = new ArrayList<>();
+        families = new ArrayList<>();
 
-        adapter = new StudentAdapter(students);
+        adapter = new StudentAdapter(families);
         recyclerView.setAdapter(adapter);
 
-        loadStudents();
+        loadFamilies();
     }
 
-    private void loadStudents() {
-        firebaseHelper.getAllStudents(new FirebaseHelper.OnListListener() {
+    private void loadFamilies() {
+        String driverUid = SessionManager.getUid(this);
+        if (driverUid.isEmpty()) {
+            Toast.makeText(this, R.string.session_expired, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        firebaseHelper.getLinkedFamilies(driverUid, new FirebaseHelper.OnListListener() {
             @Override
             public void onSuccess(List<Map<String, Object>> list) {
-                List<Student> loadedStudents = new ArrayList<>();
+                List<Student> loaded = new ArrayList<>();
                 for (Map<String, Object> data : list) {
-                    Student s = new Student(
-                            (String) data.get("user_id"),
-                            (String) data.get("name"),
-                            null,
-                            null,
-                            (String) data.get("pickupAddress"),
-                            null
-                    );
-                    s.setId((String) data.get("id"));
-                    loadedStudents.add(s);
-                }
-                adapter.replaceItems(loadedStudents);
+                    String name = safeText((String) data.get("name"), "")
+                            + " " + safeText((String) data.get("surname"), "");
+                    String email = safeText((String) data.get("email"), "—");
+                    String role = safeText((String) data.get("role"), "");
+                    String detail = email + (role.isEmpty() ? "" : " · " + RoleUtils.displayName(role));
 
-                updateEmptyState();
+                    Student family = new Student(null, name.trim().isEmpty()
+                            ? getString(R.string.default_user_name) : name.trim(),
+                            null, null, detail, null);
+                    family.setId((String) data.get("id"));
+                    loaded.add(family);
+                }
+                adapter.replaceItems(loaded);
+                updateEmptyState(loaded.size());
             }
 
             @Override
             public void onFailure(String error) {
-                Toast.makeText(StudentList.this, "Error al cargar estudiantes", Toast.LENGTH_SHORT).show();
+                Toast.makeText(StudentList.this, R.string.families_load_error, Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    private void updateEmptyState() {
-        boolean isEmpty = students.isEmpty();
-        tvEmptyStudents.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
-        recyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+    private void updateEmptyState(int count) {
+        tvEmptyStudents.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
+        recyclerView.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+    }
+
+    private String safeText(String value, String fallback) {
+        return value == null || value.trim().isEmpty() ? fallback : value.trim();
     }
 }

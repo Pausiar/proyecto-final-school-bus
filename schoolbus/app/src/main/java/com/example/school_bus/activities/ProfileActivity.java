@@ -9,12 +9,16 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+import com.example.school_bus.BuildConfig;
 import com.example.school_bus.R;
+import com.example.school_bus.firebase.BusRepository;
+import com.example.school_bus.firebase.FirebaseUserRepository;
+import com.example.school_bus.services.UbicacionService;
 import com.example.school_bus.session.SessionManager;
+import com.example.school_bus.utils.RoleUtils;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
-
-import java.util.Locale;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -36,6 +40,9 @@ public class ProfileActivity extends AppCompatActivity {
         tvProfileEmail = findViewById(R.id.tvProfileEmail);
         tvProfileRole = findViewById(R.id.tvProfileRole);
 
+        TextView tvVersion = findViewById(R.id.tvProfileVersion);
+        tvVersion.setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
+
         loadProfileData();
 
         LinearLayout rowEditProfile = findViewById(R.id.rowEditProfile);
@@ -48,6 +55,7 @@ public class ProfileActivity extends AppCompatActivity {
         rowLogout.setOnClickListener(v -> confirmLogout());
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+        bottomNav.getMenu().findItem(R.id.nav_routes).setVisible(RoleUtils.isDriver(this));
         bottomNav.setSelectedItemId(R.id.nav_profile);
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
@@ -57,7 +65,7 @@ public class ProfileActivity extends AppCompatActivity {
                 startActivity(new Intent(this, DashboardActivity.class));
                 return true;
             } else if (id == R.id.nav_map) {
-                startActivity(new Intent(this, MapaConductorActivity.class));
+                startActivity(new Intent(this, RoleUtils.mapActivity(this)));
                 return true;
             } else if (id == R.id.nav_routes) {
                 startActivity(new Intent(this, GestionRutasActivity.class));
@@ -78,29 +86,41 @@ public class ProfileActivity extends AppCompatActivity {
         String email = SessionManager.getEmail(this);
         String role = SessionManager.getRole(this);
 
-        tvProfileName.setText(name.isEmpty() ? "Usuario" : name);
+        tvProfileName.setText(name.isEmpty() ? getString(R.string.default_user_name) : name);
         tvProfileEmail.setText(email.isEmpty() ? "—" : email);
-        tvProfileRole.setText(role.isEmpty() ? "—" : capitalize(role));
+        tvProfileRole.setText(role.isEmpty() ? "—" : RoleUtils.displayName(role));
     }
 
     private void confirmLogout() {
         new AlertDialog.Builder(this)
-                .setTitle("Cerrar sesión")
-                .setMessage("¿Seguro que quieres cerrar sesión?")
-                .setPositiveButton("Cerrar sesión", (dialog, which) -> {
-                    FirebaseAuth.getInstance().signOut();
-                    SessionManager.clear(this);
-                    Intent intent = new Intent(this, Login.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                })
-                .setNegativeButton("Cancelar", null)
+                .setTitle(R.string.logout_title)
+                .setMessage(R.string.logout_message)
+                .setPositiveButton(R.string.logout_title, (dialog, which) -> logout())
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
-    private String capitalize(String text) {
-        if (text == null || text.isEmpty()) return text;
-        return text.substring(0, 1).toUpperCase(Locale.ROOT)
-                + text.substring(1).toLowerCase(Locale.ROOT);
+    private void logout() {
+        // 1. Dejar de compartir ubicación (si era conductor)
+        stopService(new Intent(this, UbicacionService.class));
+        String uid = SessionManager.getUid(this);
+        if (RoleUtils.isDriver(this) && !uid.isEmpty()) {
+            BusRepository.stopPublishing(uid);
+        }
+
+        // 2. Desvincular el token de notificaciones del dispositivo
+        FirebaseUserRepository repository = new FirebaseUserRepository(this);
+        if (!uid.isEmpty()) {
+            repository.deleteDeviceToken(uid);
+        }
+        FirebaseMessaging.getInstance().deleteToken();
+
+        // 3. Cerrar sesión local y de Firebase
+        FirebaseAuth.getInstance().signOut();
+        SessionManager.clear(this);
+
+        Intent intent = new Intent(this, Login.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
     }
 }

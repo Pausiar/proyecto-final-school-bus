@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
@@ -18,11 +19,13 @@ import com.example.school_bus.models.User;
 import com.example.school_bus.session.SessionManager;
 import com.example.school_bus.utils.NetworkUtils;
 import com.example.school_bus.utils.ValidationUtils;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class Register extends AppCompatActivity {
 
     private EditText etName, etSurname, etEmail, etPassword;
     private RadioGroup rgRol;
+    private CheckBox cbPrivacy;
     private Button btnRegister;
     private ProgressBar progressBar;
     private FirebaseUserRepository userRepository;
@@ -37,17 +40,30 @@ public class Register extends AppCompatActivity {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         rgRol = findViewById(R.id.rgRol);
+        cbPrivacy = findViewById(R.id.cbPrivacy);
         btnRegister = findViewById(R.id.btnRegister);
         progressBar = findViewById(R.id.progressBar);
         userRepository = new FirebaseUserRepository(this);
 
         btnRegister.setOnClickListener(v -> registerUser());
 
+        TextView tvPrivacy = findViewById(R.id.tvPrivacyLink);
+        tvPrivacy.setOnClickListener(v -> openLegal(LegalActivity.DOC_PRIVACY));
+
+        TextView tvTerms = findViewById(R.id.tvTermsLink);
+        tvTerms.setOnClickListener(v -> openLegal(LegalActivity.DOC_TERMS));
+
         TextView tvGoLogin = findViewById(R.id.tvGoLogin);
         tvGoLogin.setOnClickListener(v -> {
             startActivity(new Intent(this, Login.class));
             finish();
         });
+
+    }
+
+    private void openLegal(String document) {
+        startActivity(new Intent(this, LegalActivity.class)
+                .putExtra(LegalActivity.EXTRA_DOCUMENT, document));
     }
 
     private void registerUser() {
@@ -62,8 +78,20 @@ public class Register extends AppCompatActivity {
             return;
         }
 
+        if (password.length() < 8) {
+            etPassword.setError(getString(R.string.password_too_short));
+            etPassword.requestFocus();
+            return;
+        }
+
+        if (!cbPrivacy.isChecked()) {
+            Toast.makeText(this, R.string.privacy_required, Toast.LENGTH_LONG).show();
+            cbPrivacy.requestFocus();
+            return;
+        }
+
         if (!NetworkUtils.hasConnection(this)) {
-            Toast.makeText(this, "Sin conexión a internet", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.no_connection, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -78,12 +106,13 @@ public class Register extends AppCompatActivity {
         }
 
         setLoading(true);
-        userRepository.registerUser(name, surname, email, password, role,
+        userRepository.registerUser(name, surname, email, password, role, true,
                 new FirebaseUserRepository.UserCallback() {
                     @Override
                     public void onSuccess(User user) {
                         SessionManager.saveUser(Register.this, user);
-                        Toast.makeText(Register.this, "Usuario registrado correctamente", Toast.LENGTH_SHORT).show();
+                        registerDeviceToken();
+                        Toast.makeText(Register.this, R.string.register_success, Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(Register.this, DashboardActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);
@@ -93,14 +122,26 @@ public class Register extends AppCompatActivity {
                     @Override
                     public void onError(String error) {
                         setLoading(false);
-                        Toast.makeText(Register.this, error, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(Register.this, error, Toast.LENGTH_LONG).show();
                     }
                 });
     }
 
+    private void registerDeviceToken() {
+        FirebaseMessaging.getInstance().getToken().addOnSuccessListener(token ->
+                userRepository.saveDeviceToken(token, new FirebaseUserRepository.SimpleCallback() {
+                    @Override public void onSuccess() { }
+
+                    @Override
+                    public void onError(String message) {
+                        android.util.Log.w("Register", "Token no registrado: " + message);
+                    }
+                }));
+    }
+
     private void setLoading(boolean loading) {
         btnRegister.setEnabled(!loading);
-        btnRegister.setText(loading ? "Registrando..." : "Registrarse");
+        btnRegister.setText(loading ? getString(R.string.registering) : getString(R.string.register_button));
         if (progressBar != null) {
             progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
         }
