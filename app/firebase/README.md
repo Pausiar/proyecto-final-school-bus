@@ -32,7 +32,7 @@ La app usa el proyecto **school-bus-d4b15** (archivo `app/google-services.json`,
    ```json
    {
      "firestore": {
-       "rules": "schoolbus/firebase/firestore.rules"
+       "rules": "app/firebase/firestore.rules"
      }
    }
    ```

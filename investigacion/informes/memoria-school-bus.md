@@ -356,7 +356,7 @@ Este wireframe tiene un gran valor como apoyo documental porque demuestra una re
 
 ## 11. Arquitectura técnica del sistema
 
-La parte implementada del proyecto Android se encuentra dentro del directorio `schoolbus/`. Se trata de una aplicación estructurada en distintos paquetes Java con una organización relativamente clara:
+La parte implementada del proyecto Android se encuentra dentro del directorio `app/`. Se trata de una aplicación estructurada en distintos paquetes Java con una organización relativamente clara:
 
 - `activities/`
 - `adapters/`
@@ -646,7 +646,7 @@ Desde el punto de vista académico, es recomendable incluir un apartado mínimo 
 ### 18.2 Pasos generales de ejecución
 
 1. Clonar o descargar el repositorio.
-2. Abrir la carpeta `schoolbus/` en Android Studio.
+2. Abrir la carpeta `app/` en Android Studio.
 3. Sincronizar dependencias Gradle.
 4. Ejecutar la aplicación en emulador o dispositivo.
 5. Si Firebase está configurado correctamente, utilizar autenticación remota.

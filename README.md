@@ -8,6 +8,32 @@ Proyecto final del ciclo **2DAM** (curso 2025/2026): Pau Silvestre Arnandis, Mar
 
 ---
 
+## Estructura del repositorio
+
+```
+.
+├── app/            # Aplicación Android (Gradle + Java)
+│   ├── app/src/main/java/com/example/school_bus/
+│   │   ├── activities/             # Login, registro, dashboard, mapas, rutas, paradas, ajustes, legal
+│   │   ├── firebase/               # Autenticación, perfiles, ubicación del autobús
+│   │   ├── services/               # Servicio de ubicación y mensajería FCM
+│   │   ├── models/  utils/  session/  adapters/  database/
+│   │   └── MainActivity.java
+│   ├── app/src/main/res/           # Layouts, textos, temas y menús
+│   ├── app/src/main/assets/legal/  # Privacidad, términos y licencias (offline)
+│   ├── firebase/firestore.rules    # Reglas de seguridad
+│   ├── firebase/README.md          # Modelo de datos y configuración
+│   └── SIGNING.md                  # Firma, keystore y publicación
+├── investigacion/  # Trabajo de investigación, informes y prototipos
+│   ├── informes/                   # Memoria (MD/HTML), propuesta, presupuesto, análisis de riesgos, PDF
+│   ├── prototipos/                 # Mokups, diseño alternativo y wireframe navegable
+│   ├── diagramas/                  # Gantt, ER y arquitectura
+│   └── datos/                      # data.sql
+├── web/            # Sitio oficial (estático + Worker de Cloudflare)
+├── LEGAL.md        # Revisión de legalidad y tareas pendientes
+└── README.md
+```
+
 ## Qué hace
 
 | Rol | Puede |
@@ -25,39 +51,18 @@ Proyecto final del ciclo **2DAM** (curso 2025/2026): Pau Silvestre Arnandis, Mar
 - Avisos, notificaciones push, configuración de notificaciones y frecuencia.
 - **Legal**: consentimiento al registrarse, consentimiento específico de ubicación, textos legales dentro
   de la app, eliminación de cuenta con borrado de datos (RGPD art. 17).
-- APK de release firmada (v2/v3) y publicada con su SHA-256.
-
-## Estructura
-
-```
-.
-├── schoolbus/                      # Proyecto Android (Gradle + Java)
-│   ├── app/src/main/java/com/example/school_bus/
-│   │   ├── activities/             # Login, registro, dashboard, mapas, rutas, paradas, ajustes, legal
-│   │   ├── firebase/               # Autenticación, perfiles, ubicación del autobús
-│   │   ├── services/               # Servicio de ubicación y mensajería FCM
-│   │   ├── models/  utils/  session/  adapters/  database/
-│   │   └── MainActivity.java
-│   ├── app/src/main/res/           # Layouts, textos, temas y menús
-│   ├── app/src/main/assets/legal/  # Privacidad, términos y licencias (offline)
-│   ├── firebase/firestore.rules    # Reglas de seguridad
-│   ├── firebase/README.md          # Modelo de datos y configuración
-│   └── SIGNING.md                  # Firma, keystore y publicación
-├── web/                            # Sitio oficial (estático + Worker de Cloudflare)
-├── LEGAL.md                        # Revisión de legalidad y tareas pendientes
-└── (documentación del proyecto: memoria, propuesta, presupuesto, diagramas…)
-```
+- APK de release firmada (v2/v3), publicada en GitHub Releases con su SHA-256.
 
 ## Requisitos
 
 - Android Studio (Ladybug o superior) o JDK 17 + Android SDK 36 + Gradle 8.13 (wrapper incluido).
-- Cuenta/proyecto Firebase del archivo `schoolbus/app/google-services.json` (o el tuyo propio).
+- Cuenta/proyecto Firebase del archivo `app/app/google-services.json` (o el tuyo propio).
 - Node 18+ solo para reconstruir el sitio web.
 
 ## Compilar y ejecutar
 
 ```bash
-cd schoolbus
+cd app
 ./gradlew :app:assembleDebug        # APK de desarrollo
 ./gradlew :app:testDebugUnitTest    # pruebas unitarias
 ./gradlew :app:assembleRelease      # APK firmada (requiere keystore, ver SIGNING.md)
@@ -70,7 +75,7 @@ estimación de llegada, preferencias, roles y `SessionManager` con Mockito.
 
 ## Configurar Firebase
 
-Resumen (detalle en [`schoolbus/firebase/README.md`](schoolbus/firebase/README.md)):
+Resumen (detalle en [`app/firebase/README.md`](app/firebase/README.md)):
 
 1. Authentication → Email/Password habilitado.
 2. Cloud Firestore creado (recomendado `europe-west1`).
@@ -83,15 +88,13 @@ Realtime Database **ya no se usa**; todo el seguimiento está en Firestore.
 
 - Código en [`web/`](web/), documentación en [`web/README.md`](web/README.md).
 - Publicado en <https://site-e5af1ebfda424da7898620238625d6cb.freebuff.page>.
-- Descarga estable: `/descargar/latest` → APK inmutable de la versión vigente.
+- **La APK se publica en [GitHub Releases](https://github.com/Pausiar/proyecto-final-school-bus/releases)** como asset `schoolbus-<versión>.apk`.
+- La web enlaza directamente a esa descarga; `/descargar/latest` redirige a la APK de la versión vigente.
 - Huellas de la APK y del certificado en `/seguridad`, y metadatos en `/api/release`.
-- La APK (21 MB) se guarda en el bucket R2 del sitio y se publica con `node upload.mjs`; no viaja
-  entre los archivos estáticos porque supera su límite de tamaño.
 
 ```bash
 cd web
-SITE_URL=https://tu-dominio node build.mjs    # requiere la APK de release compilada
-SITE_URL=https://tu-dominio node upload.mjs   # publica la APK en R2 (token en .upload-token)
+APK_PATH=/ruta/a/schoolbus-1.4.0.apk SITE_URL=https://tu-dominio node build.mjs
 ```
 
 ## Legalidad
@@ -120,6 +123,7 @@ Están listadas en [`LEGAL.md`](LEGAL.md).
 
 ## Documentación del proyecto
 
-- [`porpuesta-proyecto-final.md`](porpuesta-proyecto-final.md) — propuesta y objetivos SMART.
-- [`memoria-school-bus.md`](memoria-school-bus.md) — memoria (también en HTML/PDF).
-- [`analisis-riesgos.md`](analisis-riesgos.md), [`presupost.md`](presupost.md), [`data.sql`](data.sql) y diagramas.
+- [`investigacion/informes/porpuesta-proyecto-final.md`](investigacion/informes/porpuesta-proyecto-final.md) — propuesta y objetivos SMART.
+- [`investigacion/informes/memoria-school-bus.md`](investigacion/informes/memoria-school-bus.md) — memoria (también en HTML/PDF).
+- [`investigacion/informes/analisis-riesgos.md`](investigacion/informes/analisis-riesgos.md), [`investigacion/informes/presupost.md`](investigacion/informes/presupost.md), [`investigacion/datos/data.sql`](investigacion/datos/data.sql) y [`investigacion/diagramas/`](investigacion/diagramas/).
+- [`investigacion/prototipos/`](investigacion/prototipos/) — mokups, diseño alternativo y wireframe.

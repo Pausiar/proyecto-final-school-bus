@@ -19,7 +19,7 @@ lo muestra el sistema para cualquier APK que no venga de Google Play.
 ## 2. Generar un keystore nuevo
 
 ```bash
-cd schoolbus
+cd app
 mkdir -p keystore
 
 keytool -genkeypair -v \
@@ -29,7 +29,7 @@ keytool -genkeypair -v \
   -dname "CN=School Bus, OU=2DAM, O=School Bus Project, L=Valencia, ST=Valencia, C=ES"
 ```
 
-Crea después `schoolbus/keystore.properties`:
+Crea después `app/keystore.properties`:
 
 ```properties
 storeFile=keystore/release.keystore
@@ -44,7 +44,7 @@ falla al firmar (es intencionado: nunca se publica una APK sin firma).
 ## 3. Compilar la versión de publicación
 
 ```bash
-cd schoolbus
+cd app
 ./gradlew :app:assembleRelease      # APK
 ./gradlew :app:bundleRelease       # AAB para Google Play
 ```
@@ -74,17 +74,24 @@ Algoritmo: RSA 4096 · SHA384withRSA
 
 1. Sube `versionCode` (+1) y `versionName` en `app/build.gradle.kts`. **El `versionCode` debe crecer siempre**; Android rechaza actualizaciones con un `versionCode` menor o igual.
 2. Compila la APK de release y verifica la firma.
-3. Reconstruye el sitio para empaquetar la nueva APK y sus huellas:
+3. Publica la APK en GitHub Releases con la etiqueta `v<versión>` y el asset
+   `schoolbus-<versión>.apk`:
+
+   ```bash
+   gh release create v1.4.0 app/app/build/outputs/apk/release/app-release.apk      --title "School Bus 1.4.0" --notes "Notas de la versión"
+   ```
+
+4. Reconstruye el sitio para actualizar las huellas y el enlace de descarga:
 
    ```bash
    cd web
-   SITE_URL=https://tu-dominio node build.mjs
+   APK_PATH=../app/app/build/outputs/apk/release/app-release.apk    SITE_URL=https://tu-dominio node build.mjs
    ```
 
-4. Despliega `web/deploy.json`. El sitio sirve siempre la última versión en `/descargar/latest`
-   y rechaza archivos de versiones anteriores.
-5. Comprueba `GET /api/release` y descarga el archivo para confirmar que el SHA-256 coincide con
-   el publicado.
+5. Despliega `web/deploy.json`. El sitio enlaza a la release vigente en `/descargar/latest`
+   y redirige a GitHub Releases; el resto de versiones devuelve 404.
+6. Comprueba `GET /api/release` y descarga el archivo desde la release para confirmar que el
+   SHA-256 coincide con el publicado.
 
 ## 6. Google Play (opcional)
 
