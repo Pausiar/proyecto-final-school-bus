@@ -1,0 +1,55 @@
+name: Publicar la web en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'app/app/build.gradle.kts'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Construir el sitio
+        env:
+          CERT_SHA256: ${{ vars.WEB_CERT_SHA256 || '3e4a458d34928ed4ee5888ec126d7cfc416b61f32676eb9af55c7e7c2b6eff78' }}
+          SITE_URL: https://pausiar.github.io/proyecto-final-school-bus
+        run: |
+          version=$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app/app/build.gradle.kts | head -n1)
+          apk="$RUNNER_TEMP/schoolbus-$version.apk"
+          curl -fsSL -o "$apk" "https://github.com/Pausiar/proyecto-final-school-bus/releases/download/v$version/schoolbus-$version.apk"
+          APK_PATH="$apk" node web/build.mjs
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

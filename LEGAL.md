@@ -79,12 +79,12 @@ Estos puntos **no se pueden resolver desde el código** y son necesarios para un
 
 1. **Datos identificativos completos del prestador** (LSSI art. 10): nombre y apellidos o razón social, NIF, domicilio, correo electrónico de contacto y, si procede, datos registrales. Hoy el aviso legal identifica al equipo y usa GitHub como canal; es suficiente para un proyecto académico, **no para una explotación comercial**.
 2. **Correo electrónico dedicado** (por ejemplo, `privacidad@tudominio.com`) y buzón para derechos. Sustituye el enlace de GitHub en las políticas.
-3. **Contratos de encargado del tratamiento** con Google (Firebase) y Cloudflare: aceptar/descargar los DPA y el anexo de transferencias internacionales.
+3. **Contratos de encargado del tratamiento** con Google (Firebase), GitHub (Pages) y Cloudflare (si se usa el Worker): aceptar/descargar los DPA y el anexo de transferencias internacionales.
 4. **Registro de actividades de tratamiento** (RGPD art. 30) y, si el tratamiento es a gran escala en centros educativos, **evaluación de impacto** (art. 35).
 5. **Autorizaciones de las familias** y del centro educativo si se implanta en un colegio, y coordinación con su delegado de protección de datos si lo tiene.
 6. **Verificación de identidad de conductores**: en un uso real, el alta de conductores debe aprobarla el centro o la empresa (hoy el rol se elige al registrarse).
 7. **Verificación de correo electrónico** y, opcionalmente, doble factor.
-8. **Política de conservación y copias de seguridad** documentada en Firebase/Cloudflare.
+8. **Política de conservación y copias de seguridad** documentada en Firebase/GitHub/Cloudflare.
 9. **Procedimiento de brechas de seguridad** (RGPD arts. 33-34) y canal de reporte.
 10. **Si se publica en Google Play**: formulario de Seguridad de los datos, política de privacidad publicada en URL, clasificación de contenido y declaración de permisos de ubicación en segundo plano.
 11. **Dominio propio** para el sitio y el correo, con certificado y renovación.

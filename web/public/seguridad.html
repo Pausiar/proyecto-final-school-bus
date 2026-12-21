@@ -52,7 +52,7 @@
       <p>Para eliminar por completo estos avisos solo existe la distribución a través de Google Play, que aplica su propia revisión. Mientras la app se distribuya fuera de la tienda, el aviso del sistema seguirá apareciendo y la verificación de huellas es la forma correcta de confirmar que el archivo es auténtico.</p>
 
       <h2>2. Huellas de la versión publicada</h2>
-      <p>La APK se distribuye como archivo adjunto en <a href="{{RELEASE_URL}}" rel="noopener">GitHub Releases</a>. Los enlaces de descarga de este sitio redirigen a esa versión concreta.</p>
+      <p>La APK se distribuye como archivo adjunto en <a href="{{RELEASE_URL}}" rel="noopener">GitHub Releases</a>. Los botones de descarga de este sitio enlazan directamente a esa versión concreta.</p>
       <table>
         <tbody>
           <tr>
@@ -101,7 +101,7 @@ Get-FileHash .\schoolbus-{{VERSION}}.apk -Algorithm SHA256</code></pre>
       <h2>5. Qué protegemos</h2>
       <ul>
         <li>La firma garantiza que la actualización procede del mismo desarrollador: Android rechazará una APK modificada y firmada con otra clave.</li>
-        <li>El sitio se sirve por HTTPS y aplica cabeceras de seguridad (HSTS, CSP, tipo de contenido estricto).</li>
+        <li>El sitio y la descarga se sirven por HTTPS: las páginas desde GitHub Pages y la APK desde GitHub Releases.</li>
         <li>La app usa HTTPS en todas sus comunicaciones y desactiva el tráfico en claro.</li>
         <li>Las reglas de la base de datos limitan la lectura de la posición del autobús a las cuentas vinculadas.</li>
       </ul>

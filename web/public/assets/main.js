@@ -48,7 +48,7 @@
   }
 
   /* --- Metadatos de la versión publicada --- */
-  fetch('/api/release', { headers: { accept: 'application/json' } })
+  fetch('{{BASE}}/release.json', { headers: { accept: 'application/json' } })
     .then(function (response) {
       if (!response.ok) throw new Error('release ' + response.status);
       return response.json();
@@ -60,7 +60,7 @@
       setText('[data-release-sha]', release.sha256);
 
       document.querySelectorAll('[data-download]').forEach(function (link) {
-        link.setAttribute('href', release.downloadUrl || '/descargar/latest');
+        link.setAttribute('href', release.downloadUrl || '{{DOWNLOAD_URL}}');
         link.setAttribute('download', release.file || '');
       });
 

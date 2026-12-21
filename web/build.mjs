@@ -78,6 +78,16 @@ function certificateFingerprint() {
 
 const certSha256 = certificateFingerprint();
 const publishedAt = process.env.RELEASE_DATE || new Date().toISOString().slice(0, 10);
+const siteUrl = (process.env.SITE_URL || '').replace(/\/$/, '');
+const basePath = (() => {
+  if (!siteUrl) return '';
+  try {
+    const p = new URL(siteUrl).pathname.replace(/\/+$/, '');
+    return p === '' ? '' : p;
+  } catch {
+    return '';
+  }
+})();
 const fileName = `schoolbus-${version}.apk`;
 const sizeLabel = `${(sizeBytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
 const releaseTag = `v${version}`;
@@ -127,7 +137,8 @@ const replacements = {
   '{{CERT_SHA256}}': certSha256,
   '{{DATE}}': publishedAt,
   '{{DOWNLOAD_URL}}': downloadUrl,
-  '{{RELEASE_URL}}': releaseNotesUrl
+  '{{RELEASE_URL}}': releaseNotesUrl,
+  '{{BASE}}': basePath
 };
 
 function replaceTokensInFile(file) {
@@ -153,9 +164,41 @@ function walk(dir) {
 
 walk(distDir);
 
-const siteUrl = (process.env.SITE_URL || '').replace(/\/$/, '');
+// GitHub Pages sirve el sitio en un subdirectorio (/proyecto-final-school-bus).
+// Se adaptan los enlaces absolutos a esa ruta y se enlaza la APK directamente en HTML
+// para que la descarga funcione sin JavaScript.
+const STATIC_PAGES = ['/privacidad', '/aviso-legal', '/terminos', '/cookies', '/licencias', '/seguridad'];
+
+function localizeUrl(value) {
+  if (!value.startsWith('/') || value.startsWith('//')) return value;
+  const hashIndex = value.indexOf('#');
+  let pathname = hashIndex >= 0 ? value.slice(0, hashIndex) : value;
+  const hash = hashIndex >= 0 ? value.slice(hashIndex) : '';
+  const queryIndex = pathname.indexOf('?');
+  const query = queryIndex >= 0 ? pathname.slice(queryIndex) : '';
+  if (queryIndex >= 0) pathname = pathname.slice(0, queryIndex);
+  if (STATIC_PAGES.includes(pathname)) pathname += '.html';
+  return `${basePath}${pathname}${query}${hash}`;
+}
+
+function localizeHtml(file) {
+  let content = fs.readFileSync(file, 'utf8');
+  content = content.replace(/href="\/descargar\/latest"/g, `href="${downloadUrl}"`);
+  content = content.replace(/(\b(?:href|src|content)=")(\/[^"]*)(")/g, (m, pre, value, post) => pre + localizeUrl(value) + post);
+  fs.writeFileSync(file, content);
+}
+
+for (const entry of fs.readdirSync(distDir, { withFileTypes: true })) {
+  if (entry.isFile() && entry.name.endsWith('.html')) {
+    localizeHtml(path.join(distDir, entry.name));
+  }
+}
+
+// Evita que GitHub Pages procese el sitio con Jekyll.
+fs.writeFileSync(path.join(distDir, '.nojekyll'), '');
+
 if (siteUrl) {
-  const pages = ['/', '/privacidad', '/aviso-legal', '/terminos', '/cookies', '/licencias', '/seguridad'];
+  const pages = ['/', '/privacidad.html', '/aviso-legal.html', '/terminos.html', '/cookies.html', '/licencias.html', '/seguridad.html'];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
     pages.map((p) => `  <url><loc>${siteUrl}${p}</loc></url>`).join('\n')
   }\n</urlset>\n`;

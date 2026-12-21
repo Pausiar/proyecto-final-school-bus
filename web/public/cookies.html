@@ -57,8 +57,8 @@
       <h2>2. Qué ocurre al visitar la web</h2>
       <ul>
         <li>Tu navegador descarga el HTML, una hoja de estilos, un archivo JavaScript y, si pulsas descargar, la APK.</li>
-        <li>El proveedor de alojamiento (Cloudflare) registra datos técnicos de la petición (IP, fecha, recurso y agente de usuario) para servir el contenido, proteger el servicio y detectar abusos. No los usamos para elaborar perfiles.</li>
-        <li>El JavaScript de la página consulta <code>/api/release</code> para mostrar la versión y la huella SHA-256. Es una petición al mismo dominio y no envía datos personales.</li>
+        <li>El proveedor de alojamiento (GitHub Pages) registra datos técnicos de la petición (IP, fecha, recurso y agente de usuario) para servir el contenido y detectar abusos. No los usamos para elaborar perfiles.</li>
+        <li>El JavaScript de la página descarga <code>release.json</code>, un archivo estático del mismo sitio, para mostrar la versión y la huella SHA-256. No envía datos personales.</li>
         <li>Las tipografías son del sistema: no se descargan de Google Fonts ni de otros terceros.</li>
       </ul>
 

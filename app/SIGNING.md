@@ -88,10 +88,11 @@ Algoritmo: RSA 4096 · SHA384withRSA
    APK_PATH=../app/app/build/outputs/apk/release/app-release.apk    SITE_URL=https://tu-dominio node build.mjs
    ```
 
-5. Despliega `web/deploy.json`. El sitio enlaza a la release vigente en `/descargar/latest`
-   y redirige a GitHub Releases; el resto de versiones devuelve 404.
-6. Comprueba `GET /api/release` y descarga el archivo desde la release para confirmar que el
-   SHA-256 coincide con el publicado.
+5. Sube los cambios a `main`: el flujo `.github/workflows/pages.yml` reconstruye el sitio
+   y lo publica en GitHub Pages con la versión nueva.
+6. Comprueba `https://pausiar.github.io/proyecto-final-school-bus/release.json` y descarga el
+   archivo desde la release para confirmar que el SHA-256 coincide con el publicado.
+   Si usas el Worker opcional: `GET /api/release` y `/descargar/latest`.
 
 ## 6. Google Play (opcional)
 

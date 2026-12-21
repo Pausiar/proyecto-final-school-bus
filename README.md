@@ -87,10 +87,11 @@ Realtime Database **ya no se usa**; todo el seguimiento está en Firestore.
 ## Sitio web y descargas
 
 - Código en [`web/`](web/), documentación en [`web/README.md`](web/README.md).
-- Publicado en <https://site-e5af1ebfda424da7898620238625d6cb.freebuff.page>.
+- Publicado en GitHub Pages: <https://pausiar.github.io/proyecto-final-school-bus/> (flujo `.github/workflows/pages.yml`).
 - **La APK se publica en [GitHub Releases](https://github.com/Pausiar/proyecto-final-school-bus/releases)** como asset `schoolbus-<versión>.apk`.
-- La web enlaza directamente a esa descarga; `/descargar/latest` redirige a la APK de la versión vigente.
-- Huellas de la APK y del certificado en `/seguridad`, y metadatos en `/api/release`.
+- La web enlaza directamente a esa descarga.
+- Huellas de la APK y del certificado en `seguridad.html`, y metadatos en `release.json`.
+- El Worker de Cloudflare (`web/worker.js`) es opcional; mantiene `/descargar/latest` y `/api/release`.
 
 ```bash
 cd web
