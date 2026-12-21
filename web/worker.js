@@ -4,18 +4,15 @@
  * Sirve los archivos estáticos y expone:
  *   GET  /api/release        → metadatos de la última versión (versión, tamaño, SHA-256)
  *   GET  /api/health         → estado del servicio
- *   GET  /descargar/latest   → redirección 302 al APK versionado
- *   GET  /descargar/*.apk    → APK servido desde R2 con cabeceras de descarga
- *   POST /api/admin/apk      → publicación del APK en R2 (requiere el secreto UPLOAD_TOKEN)
+ *   GET  /descargar/latest   → redirección 302 a la APK en GitHub Releases
+ *   GET  /descargar/*.apk    → redirección 302 a la APK de esa versión en GitHub Releases
  *
- * El APK vive en el bucket R2 (binding FILES) y no entre los archivos estáticos:
- * así el sitio se mantiene pequeño y la descarga siempre pasa por el Worker.
+ * La APK se publica como asset en GitHub Releases
+ * (https://github.com/Pausiar/proyecto-final-school-bus/releases) y este Worker
+ * solo redirige a ella: así no ocupa espacio en el sitio y la descarga es directa.
  *
  * No usa cookies, sesiones ni datos personales.
  */
-
-const APK_CONTENT_TYPE = 'application/vnd.android.package-archive';
-const APK_CACHE = 'public, max-age=31536000, immutable';
 
 const SECURITY_HEADERS = {
   'strict-transport-security': 'max-age=31536000; includeSubDomains',
@@ -80,135 +77,27 @@ async function readRelease(env, origin) {
   return response.json();
 }
 
-function tokenMatches(provided, expected) {
-  if (!expected || !provided || provided.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i += 1) {
-    diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
-  }
-  return diff === 0;
-}
-
-async function uploadApk(request, env, url) {
-  const provided = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
-  if (!tokenMatches(provided, env.UPLOAD_TOKEN)) {
-    return json({ error: 'unauthorized' }, 401);
-  }
-
-  const file = url.searchParams.get('file') || '';
-  if (!/^schoolbus-[0-9A-Za-z._-]+\.apk$/.test(file)) {
-    return json({ error: 'invalid-file-name' }, 400);
-  }
-
-  let release;
-  try {
-    release = await readRelease(env, url.origin);
-  } catch (error) {
-    return json({ error: 'release-unavailable' }, 503);
-  }
-
-  if (file !== release.file) {
-    return json({ error: 'version-mismatch', expected: release.file }, 409);
-  }
-
-  const declaredLength = Number(request.headers.get('content-length') || 0);
-  if (declaredLength && declaredLength !== release.sizeBytes) {
-    return json({ error: 'size-mismatch', expected: release.sizeBytes }, 400);
-  }
-
-  if (!request.body) {
-    return json({ error: 'empty-body' }, 400);
-  }
-
-  const stored = await env.FILES.put(`apk/${file}`, request.body, {
-    httpMetadata: {
-      contentType: APK_CONTENT_TYPE,
-      cacheControl: APK_CACHE,
-      contentDisposition: `attachment; filename="${file}"`
-    },
-    customMetadata: { sha256: release.sha256, version: release.version }
-  });
-
-  return json({
-    ok: true,
-    file,
-    size: stored.size,
-    sha256: release.sha256
-  });
-}
-
-function apkNotFound(message, status = 404) {
-  return text(message, status);
-}
-
-async function serveApk(request, env, url, file) {
-  // Solo se sirve el archivo exacto publicado (sin rutas arbitrarias ni versiones antiguas).
-  if (!/^schoolbus-[0-9A-Za-z._-]+\.apk$/.test(file)) {
-    return apkNotFound('Archivo no encontrado.');
-  }
-
-  let release;
-  try {
-    release = await readRelease(env, url.origin);
-  } catch (error) {
-    return apkNotFound('La descarga no está disponible en este momento.', 503);
-  }
-
-  if (file !== release.file) {
-    return apkNotFound('Esta versión ya no está disponible.');
-  }
-
-  if (!env.FILES) {
-    return apkNotFound('La descarga no está disponible en este momento.', 503);
-  }
-
-  const key = `apk/${file}`;
-
-  if (request.method === 'HEAD') {
-    const head = await env.FILES.head(key);
-    if (!head) return apkNotFound('El archivo de instalación todavía no se ha publicado.', 503);
-    return new Response(null, {
-      status: 200,
-      headers: {
-        'content-type': APK_CONTENT_TYPE,
-        'content-length': String(head.size),
-        'content-disposition': `attachment; filename="${file}"`,
-        'cache-control': APK_CACHE,
-        'accept-ranges': 'none',
-        'x-robots-tag': 'noindex',
-        'x-apk-sha256': release.sha256 || '',
-        ...SECURITY_HEADERS
-      }
-    });
-  }
-
-  const object = await env.FILES.get(key);
-  if (!object) {
-    return apkNotFound('El archivo de instalación todavía no se ha publicado.', 503);
-  }
-
-  return new Response(object.body, {
-    status: 200,
+function redirectTo(location) {
+  return new Response(null, {
+    status: 302,
     headers: {
-      'content-type': APK_CONTENT_TYPE,
-      'content-length': String(object.size),
-      'content-disposition': `attachment; filename="${file}"`,
-      'cache-control': APK_CACHE,
-      'accept-ranges': 'none',
-      'x-robots-tag': 'noindex',
-      'x-apk-sha256': release.sha256 || '',
+      location,
+      'cache-control': 'no-store',
       ...SECURITY_HEADERS
     }
   });
 }
 
+function downloadLocation(release, origin) {
+  if (typeof release.downloadUrl === 'string' && /^https:\/\//.test(release.downloadUrl)) {
+    return release.downloadUrl;
+  }
+  return new URL(`/descargar/${release.file}`, origin).toString();
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
-    if (request.method === 'POST' && url.pathname === '/api/admin/apk') {
-      return uploadApk(request, env, url);
-    }
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method Not Allowed', {
@@ -236,15 +125,7 @@ export default {
     if (url.pathname === '/descargar/latest' || url.pathname === '/descargar') {
       try {
         const release = await readRelease(env, url.origin);
-        const target = new URL(release.downloadUrl || `/descargar/${release.file}`, url.origin);
-        return new Response(null, {
-          status: 302,
-          headers: {
-            location: target.pathname,
-            'cache-control': 'no-store',
-            ...SECURITY_HEADERS
-          }
-        });
+        return redirectTo(downloadLocation(release, url.origin));
       } catch (error) {
         return text('Descarga no disponible en este momento.', 503);
       }
@@ -252,7 +133,19 @@ export default {
 
     if (url.pathname.startsWith('/descargar/') && url.pathname.endsWith('.apk')) {
       const file = decodeURIComponent(url.pathname.slice('/descargar/'.length));
-      return serveApk(request, env, url, file);
+      let release;
+      try {
+        release = await readRelease(env, url.origin);
+      } catch (error) {
+        return text('La descarga no está disponible en este momento.', 503);
+      }
+
+      // Solo se redirige al archivo de la versión publicada.
+      if (file !== release.file) {
+        return text('Esta versión ya no está disponible.', 404);
+      }
+
+      return redirectTo(downloadLocation(release, url.origin));
     }
 
     const assetResponse = await env.ASSETS.fetch(request);

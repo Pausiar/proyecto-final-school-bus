@@ -2,12 +2,17 @@
 /**
  * Construye el sitio en ./dist a partir de ./public y de la APK firmada.
  *
- *   node build.mjs
+ *   APK_PATH=/ruta/a/schoolbus-1.4.0.apk node build.mjs
+ *
+ * La APK se publica en GitHub Releases y el sitio solo enlaza a ella.
+ * Si no existe la APK compilada, se puede indicar su ruta con APK_PATH.
  *
  * Variables opcionales:
- *   APK_PATH   ruta a la APK (por defecto la de assembleRelease)
- *   APKSIGNER  ruta a apksigner (si no, se busca en ANDROID_HOME)
- *   SITE_URL   URL pública, para el sitemap
+ *   APK_PATH    ruta a la APK (por defecto la de assembleRelease)
+ *   APKSIGNER   ruta a apksigner (si no, se busca en ANDROID_HOME)
+ *   CERT_SHA256 huella del certificado si no hay apksigner
+ *   RELEASE_DATE fecha de publicación (YYYY-MM-DD); por defecto, hoy
+ *   SITE_URL    URL pública, para el sitemap
  */
 
 import { createHash } from 'node:crypto';
@@ -16,25 +21,27 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const GITHUB_REPO = 'Pausiar/proyecto-final-school-bus';
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const publicDir = path.join(here, 'public');
 const distDir = path.join(here, 'dist');
 
-const gradleFile = path.join(root, 'schoolbus', 'app', 'build.gradle.kts');
+const gradleFile = path.join(root, 'app', 'app', 'build.gradle.kts');
 const gradle = fs.readFileSync(gradleFile, 'utf8');
 const version = (gradle.match(/versionName\s*=\s*"([^"]+)"/) || [])[1];
 const versionCode = (gradle.match(/versionCode\s*=\s*(\d+)/) || [])[1];
 
 if (!version || !versionCode) {
-  throw new Error('No se pudo leer versionName/versionCode de app/build.gradle.kts');
+  throw new Error('No se pudo leer versionName/versionCode de app/app/build.gradle.kts');
 }
 
 const apkPath = process.env.APK_PATH ||
-  path.join(root, 'schoolbus', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
+  path.join(root, 'app', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
 
 if (!fs.existsSync(apkPath)) {
-  throw new Error(`No se encontró la APK en ${apkPath}. Ejecuta antes: ./gradlew :app:assembleRelease`);
+  throw new Error(`No se encontró la APK en ${apkPath}. Compila la release o indica APK_PATH.`);
 }
 
 const apk = fs.readFileSync(apkPath);
@@ -70,19 +77,17 @@ function certificateFingerprint() {
 }
 
 const certSha256 = certificateFingerprint();
-const publishedAt = new Date().toISOString().slice(0, 10);
+const publishedAt = process.env.RELEASE_DATE || new Date().toISOString().slice(0, 10);
 const fileName = `schoolbus-${version}.apk`;
 const sizeLabel = `${(sizeBytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+const releaseTag = `v${version}`;
+const downloadUrl = `https://github.com/${GITHUB_REPO}/releases/download/${releaseTag}/${fileName}`;
+const releaseNotesUrl = `https://github.com/${GITHUB_REPO}/releases/tag/${releaseTag}`;
 
 console.log(`Versión ${version} (${versionCode}) · ${sizeLabel} · sha256 ${sha256.slice(0, 16)}…`);
 
 fs.rmSync(distDir, { recursive: true, force: true });
 fs.cpSync(publicDir, distDir, { recursive: true });
-
-// El APK no se copia al sitio: supera el límite de tamaño de los archivos estáticos.
-// Se publica en el bucket R2 y se sirve a través de /descargar/<archivo> (Worker),
-// de modo que el tipo MIME, la cabecera de descarga y la caché son siempre correctos.
-// La publicación se hace con: node upload.mjs
 
 const release = {
   name: 'School Bus',
@@ -96,8 +101,8 @@ const release = {
   fileName,
   file: fileName,
   publishedAt,
-  downloadUrl: `/descargar/${fileName}`,
-  releaseNotesUrl: '/seguridad',
+  downloadUrl,
+  releaseNotesUrl,
   changelog: [
     'Aviso de llegada a tu parada, con distancia y hora estimada.',
     'Recuperación de contraseña desde el inicio de sesión.',
@@ -120,7 +125,9 @@ const replacements = {
   '{{SIZE}}': sizeLabel,
   '{{SHA256}}': sha256,
   '{{CERT_SHA256}}': certSha256,
-  '{{DATE}}': publishedAt
+  '{{DATE}}': publishedAt,
+  '{{DOWNLOAD_URL}}': downloadUrl,
+  '{{RELEASE_URL}}': releaseNotesUrl
 };
 
 function replaceTokensInFile(file) {
@@ -160,3 +167,4 @@ if (siteUrl) {
 }
 
 console.log(`Listo: ${path.relative(root, distDir)}/ (${fileName})`);
+console.log(`Descarga: ${downloadUrl}`);
