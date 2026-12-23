@@ -1,7 +1,7 @@
 # Configuración de Firebase
 
-La app usa el proyecto **school-bus-d4b15** (archivo `app/app/google-services.json`, paquete
-`com.example.school_bus`). Solo se necesitan tres servicios:
+La app usa el proyecto de Firebase indicado en `app/app/google-services.json` (actualmente
+**school-bus-d4b15**, paquete `com.example.school_bus`). Solo se necesitan tres servicios:
 
 | Servicio | Uso |
 | --- | --- |
@@ -24,9 +24,26 @@ La app usa el proyecto **school-bus-d4b15** (archivo `app/app/google-services.js
   para que no se pueda usar desde otros sitios o apps.
 - Nunca subas el keystore ni claves de cuenta de servicio del Admin SDK.
 
+### Cambiar de proyecto o rotar la API key
+
+No hace falta tocar código: la configuración sale de `app/app/google-services.json`.
+
+1. Crea un proyecto propio en Firebase Console (o pide acceso al proyecto actual).
+2. Añade una app Android con el paquete `com.example.school_bus` y la huella SHA-1 del keystore.
+3. Descarga el `google-services.json` nuevo y guárdalo en `app/app/google-services.json`.
+4. Habilita Authentication (Correo/contraseña) y Cloud Firestore, y despliega
+   `app/firebase/firestore.rules` (ver sección 1).
+5. Recompila la APK de release, publícala en GitHub Releases y reconstruye la web (ver
+   `app/SIGNING.md`).
+6. Solo entonces borra o restringe la API key antigua: la APK publicada con la clave antigua deja
+   de funcionar hasta que se instale la nueva.
+
+> El repositorio usó antes otro proyecto (`schoolbus-2d474`). Ya no se usa en ninguna parte y su
+> clave se puede borrar sin afectar a la app.
+
 ## 1. Puesta en marcha
 
-1. En Firebase Console, proyecto `school-bus-d4b15`:
+1. En Firebase Console, en tu proyecto (o en uno nuevo):
    - Authentication → Sign-in method → habilita **Correo electrónico/contraseña**.
    - Firestore Database → crea la base de datos en **modo producción** (región europea recomendada: `europe-west1`).
 2. Despliega las reglas de seguridad incluidas en este directorio:
@@ -34,7 +51,7 @@ La app usa el proyecto **school-bus-d4b15** (archivo `app/app/google-services.js
    ```bash
    npm install -g firebase-tools
    firebase login
-   firebase use school-bus-d4b15
+   firebase use <tu-proyecto>
    firebase deploy --only firestore:rules --config firebase.json
    ```
 
