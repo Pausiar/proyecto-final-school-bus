@@ -10,8 +10,9 @@
 
   if (toggle && mobileNav) {
     var toggleLabel = toggle.querySelector('.sr-only');
+    var desktop = window.matchMedia('(min-width: 1001px)');
 
-    function setMenu(open) {
+    var setMenu = function (open) {
       if (open) {
         mobileNav.removeAttribute('hidden');
       } else {
@@ -19,15 +20,29 @@
       }
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (toggleLabel) toggleLabel.textContent = open ? 'Cerrar menú' : 'Abrir menú';
-    }
+    };
 
     toggle.addEventListener('click', function () {
       setMenu(mobileNav.hasAttribute('hidden'));
     });
 
     mobileNav.addEventListener('click', function (event) {
-      if (event.target.tagName === 'A') setMenu(false);
+      var link = event.target.closest ? event.target.closest('a') : null;
+      if (link) setMenu(false);
     });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !mobileNav.hasAttribute('hidden')) {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
+
+    if (desktop.addEventListener) {
+      desktop.addEventListener('change', function (event) {
+        if (event.matches) setMenu(false);
+      });
+    }
   }
 
   /* --- Utilidades --- */
@@ -80,26 +95,46 @@
     });
 
   /* --- Copiar huellas --- */
+  var copyStatus = document.querySelector('[data-copy-status]');
+
+  function announceCopy(message) {
+    if (!copyStatus) return;
+    copyStatus.textContent = '';
+    window.setTimeout(function () { copyStatus.textContent = message; }, 60);
+  }
+
+  function selectNode(node) {
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
   document.querySelectorAll('[data-copy-target]').forEach(function (button) {
+    var original = button.textContent;
+
     button.addEventListener('click', function () {
       var target = document.querySelector(button.getAttribute('data-copy-target'));
       if (!target) return;
 
       var text = target.textContent.trim();
-      var done = function () {
-        var original = button.textContent;
+      var done = function (message) {
         button.textContent = 'Copiado';
-        setTimeout(function () { button.textContent = original; }, 1800);
+        announceCopy(message);
+        window.setTimeout(function () { button.textContent = original; }, 2000);
+      };
+      var fallback = function () {
+        selectNode(target);
+        announceCopy('No se pudo copiar automáticamente. El texto está seleccionado; pulsa Ctrl+C para copiarlo.');
       };
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, function () {});
+        navigator.clipboard.writeText(text).then(function () {
+          done('Huella SHA-256 copiada al portapapeles.');
+        }, fallback);
       } else {
-        var range = document.createRange();
-        range.selectNodeContents(target);
-        var selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
+        fallback();
       }
     });
   });

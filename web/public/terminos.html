@@ -16,7 +16,7 @@
   <div class="container header-inner">
     <a class="brand" href="/" aria-label="School Bus, inicio">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
           <rect x="3.5" y="4" width="17" height="12.5" rx="3.5"/>
           <path d="M7 8.5h10"/>
           <circle cx="7.5" cy="18.5" r="1.9" fill="currentColor" stroke="none"/>
@@ -34,8 +34,8 @@
     </nav>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-movil">
       <span class="sr-only">Abrir menú</span>
-      <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      <svg aria-hidden="true" class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg aria-hidden="true" class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
   </div>
   <nav id="menu-movil" class="mobile-nav" hidden aria-label="Navegación móvil">
@@ -47,10 +47,10 @@
   </nav>
 </header>
 
-<main id="contenido" class="legal-page">
+<main id="contenido" class="legal-page" tabindex="-1">
   <div class="container legal-layout">
-    <nav class="legal-nav" aria-label="Documentos legales">
-      <h2>Legal</h2>
+    <nav class="legal-nav" aria-labelledby="legal-nav-title">
+      <p class="legal-nav-title" id="legal-nav-title">Legal</p>
       <ul>
         <li><a href="/aviso-legal">Aviso legal</a></li>
         <li><a href="/privacidad">Privacidad</a></li>
