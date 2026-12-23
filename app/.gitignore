@@ -20,3 +20,6 @@ keystore.properties
 *.jks
 *.keystore
 !keystore/.gitkeep
+
+# Configuracion real de Firebase (contiene la API key): no versionar
+app/google-services.json

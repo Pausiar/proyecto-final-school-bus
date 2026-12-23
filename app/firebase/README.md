@@ -1,6 +1,6 @@
 # Configuración de Firebase
 
-La app usa el proyecto **school-bus-d4b15** (archivo `app/google-services.json`, paquete
+La app usa el proyecto **school-bus-d4b15** (archivo `app/app/google-services.json`, paquete
 `com.example.school_bus`). Solo se necesitan tres servicios:
 
 | Servicio | Uso |
@@ -12,6 +12,17 @@ La app usa el proyecto **school-bus-d4b15** (archivo `app/google-services.json`,
 > **Realtime Database ya no se usa.** La versión anterior mezclaba Realtime Database y Firestore;
 > ahora todo el seguimiento vive en Firestore (`buses/{driverUid}`). Si la Realtime Database del
 > proyecto sigue existiendo, puedes eliminarla desde la consola.
+
+## 0. Claves y secretos
+
+- `app/app/google-services.json` **no se sube al repositorio** (está en `.gitignore`) porque contiene
+  la API key. Descárgalo de Firebase Console → Configuración del proyecto → tus apps → Android
+  (`com.example.school_bus`), o copia `app/app/google-services.json.example` y pon tu clave.
+- La API key de Firebase es una clave de cliente: identifica el proyecto, no autoriza por sí sola.
+  Restríngela en Google Cloud Console → APIs y servicios → Credenciales → Restricciones de
+  aplicación → Android (paquete `com.example.school_bus` + huella SHA-1 del certificado de firma)
+  para que no se pueda usar desde otros sitios o apps.
+- Nunca subas el keystore ni claves de cuenta de servicio del Admin SDK.
 
 ## 1. Puesta en marcha
 

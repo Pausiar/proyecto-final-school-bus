@@ -56,7 +56,7 @@ Proyecto final del ciclo **2DAM** (curso 2025/2026): Pau Silvestre Arnandis, Mar
 ## Requisitos
 
 - Android Studio (Ladybug o superior) o JDK 17 + Android SDK 36 + Gradle 8.13 (wrapper incluido).
-- Cuenta/proyecto Firebase del archivo `app/app/google-services.json` (o el tuyo propio).
+- Cuenta/proyecto Firebase propio: descarga `google-services.json` de la consola de Firebase y guárdalo como `app/app/google-services.json` (no está en el repositorio).
 - Node 18+ solo para reconstruir el sitio web.
 
 ## Compilar y ejecutar
@@ -83,6 +83,12 @@ Resumen (detalle en [`app/firebase/README.md`](app/firebase/README.md)):
 4. Opcional: Cloud Messaging para avisos push.
 
 Realtime Database **ya no se usa**; todo el seguimiento está en Firestore.
+
+El archivo `app/app/google-services.json` no se versiona porque contiene la API key. Descárgalo de
+Firebase Console → Configuración del proyecto → tus apps → Android y guárdalo en
+`app/app/google-services.json`, o copia `app/app/google-services.json.example` y pon tu clave.
+Restringe la API key en Google Cloud Console a la app Android (paquete `com.example.school_bus`
+y huella SHA-1 del certificado de firma).
 
 ## Sitio web y descargas
 
