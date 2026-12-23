@@ -9,22 +9,24 @@
   var mobileNav = document.getElementById('menu-movil');
 
   if (toggle && mobileNav) {
-    toggle.addEventListener('click', function () {
-      var open = mobileNav.hasAttribute('hidden') === false;
+    var toggleLabel = toggle.querySelector('.sr-only');
+
+    function setMenu(open) {
       if (open) {
-        mobileNav.setAttribute('hidden', '');
-        toggle.setAttribute('aria-expanded', 'false');
-      } else {
         mobileNav.removeAttribute('hidden');
-        toggle.setAttribute('aria-expanded', 'true');
+      } else {
+        mobileNav.setAttribute('hidden', '');
       }
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (toggleLabel) toggleLabel.textContent = open ? 'Cerrar menú' : 'Abrir menú';
+    }
+
+    toggle.addEventListener('click', function () {
+      setMenu(mobileNav.hasAttribute('hidden'));
     });
 
     mobileNav.addEventListener('click', function (event) {
-      if (event.target.tagName === 'A') {
-        mobileNav.setAttribute('hidden', '');
-        toggle.setAttribute('aria-expanded', 'false');
-      }
+      if (event.target.tagName === 'A') setMenu(false);
     });
   }
 
@@ -66,8 +68,8 @@
 
       var status = document.querySelector('[data-release-status]');
       if (status) {
-        status.textContent = 'Versión ' + release.version + ' · ' + humanSize(release.sizeBytes) +
-          ' · huella SHA-256 publicada.';
+        status.textContent = 'Versión ' + release.version + ', ' + humanSize(release.sizeBytes) +
+          '. Huella SHA-256 publicada.';
       }
     })
     .catch(function () {

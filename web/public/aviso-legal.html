@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aviso legal · School Bus</title>
+<title>Aviso legal | School Bus</title>
 <meta name="description" content="Información sobre el titular, la naturaleza del proyecto y las condiciones de uso del sitio web de School Bus.">
+<meta name="theme-color" content="#F7B500" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101315" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
@@ -13,19 +15,35 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/" aria-label="School Bus, inicio">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="15" rx="3" fill="#E8721C"/><rect x="7" y="10" width="7" height="5" rx="1" fill="#FFF4E8"/><rect x="17" y="10" width="7" height="5" rx="1" fill="#FFF4E8"/><circle cx="10" cy="24" r="2.6" fill="#1F2328"/><circle cx="22" cy="24" r="2.6" fill="#1F2328"/><rect x="14" y="3" width="4" height="3" rx="1" fill="#F5C842"/></svg></span>
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <rect x="3.5" y="4" width="17" height="12.5" rx="3.5"/>
+          <path d="M7 8.5h10"/>
+          <circle cx="7.5" cy="18.5" r="1.9" fill="currentColor" stroke="none"/>
+          <circle cx="16.5" cy="18.5" r="1.9" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
       <span>School Bus</span>
     </a>
     <nav class="site-nav" aria-label="Navegación principal">
       <a href="/#como-funciona">Cómo funciona</a>
+      <a href="/#funciones">Funciones</a>
+      <a href="/#privacidad">Privacidad</a>
       <a href="/#descargar">Descargar</a>
-      <a class="nav-cta" href="/descargar/latest" data-download>Descargar APK</a>
+      <a class="btn btn-primary btn-sm nav-cta" href="/descargar/latest" data-download>Descargar APK</a>
     </nav>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="sr-only">Abrir menú</span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="#1F2328" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-movil">
+      <span class="sr-only">Abrir menú</span>
+      <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
   </div>
   <nav id="menu-movil" class="mobile-nav" hidden aria-label="Navegación móvil">
     <a href="/#como-funciona">Cómo funciona</a>
+    <a href="/#funciones">Funciones</a>
+    <a href="/#privacidad">Privacidad</a>
     <a href="/#descargar">Descargar</a>
+    <a class="btn btn-primary" href="/descargar/latest" data-download>Descargar APK</a>
   </nav>
 </header>
 
@@ -82,8 +100,8 @@
 
 <footer class="site-footer">
   <div class="container footer-bottom">
-    <p>© 2026 School Bus · Proyecto académico 2DAM</p>
-    <p><a href="/">Volver al inicio</a> · <a href="/privacidad">Privacidad</a></p>
+    <p>© 2026 School Bus. Proyecto académico 2DAM.</p>
+    <p class="footer-links"><a href="/">Volver al inicio</a> <a href="/privacidad">Privacidad</a></p>
   </div>
 </footer>
 <script src="/assets/main.js" defer></script>
