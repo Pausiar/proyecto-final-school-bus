@@ -40,7 +40,7 @@ android {
         }
 
         // URL publica del sitio oficial (se muestra desde "Acerca de" y las pantallas legales).
-        buildConfigField("String", "WEB_URL", "\"https://site-e5af1ebfda424da7898620238625d6cb.freebuff.page\"")
+        buildConfigField("String", "WEB_URL", "\"https://pausiar.github.io/proyecto-final-school-bus\"")
     }
 
     signingConfigs {
